@@ -45,11 +45,48 @@
 }
 
 :host /deep/ .about .theme-body-text .content p {
-  margin-top: 0 !important;
+  margin-top: 0;
   margin-bottom: 1.5rem;
+}
+:host /deep/ .about .theme-body-text .content p a {
+  text-decoration: underline;
+}
+:host /deep/ a[href="http://krescentcarasso.com/contact/"]
+{
+  display: block;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  border: 1px solid #000;
+  text-decoration: none !important;
+  width: fit-content;
+}
+
+:host /deep/ .about .theme-body-text .content div.col-60 {
+  float: left;
+  width: 60%;
+  padding: 0 1rem 0 0;
+}
+:host /deep/ .about .theme-body-text .content div.col-60 {
+  display: block !important;
+}
+:host /deep/ .about .theme-body-text .content div.col-60 img {
+  width: 100%;
+  height: auto;
+}
+:host /deep/ .about .theme-body-text .content div.col-40 {
+  float: left;
+  width: 40%;
+  padding: 0 0 0 1rem;
+}
+:host /deep/ .about .theme-body-text .content div.col-40 p {
+  margin-top: 0;
 }
 
 :host /deep/ .about .theme-hero--cropped {
+  display: none;
+}
+
+:host /deep/ .about .theme-hero--natural .theme-hero__image {
   display: none;
 }
 
@@ -62,17 +99,10 @@
 }
 
 :host /deep/ .about .theme-hero--natural {
-  padding-left: 2rem;
+  /* padding-left: 2rem; */
   display: block;
-  width: 40%;
-  float: left;
-}
-
-:host /deep/ .about .theme-body-text {
-  padding: 0 2rem;
-  font-weight: 300;
-  max-width: 60%;
-  float: left;
+  /* width: 40%;
+  float: left; */
 }
 
 :host /deep/ .theme-body-text .has-text-align-center {
@@ -87,7 +117,7 @@
 :host /deep/ .theme-body-text .content h3 {
   margin-top: 50px;
 }
-:host /deep/ .theme-body-text .content h3:nth-of-type(1){
+:host /deep/ .theme-body-text .content h3:nth-of-type(1) {
   margin-top: 0;
 }
 :host /deep/ .contact .theme-body-text .content,
@@ -98,7 +128,7 @@
   margin: 0 auto;
   resize: none;
 }
-:host /deep/ .contact .theme-body-text .content input[type=submit] {
+:host /deep/ .contact .theme-body-text .content input[type="submit"] {
   background: black;
   color: white;
   font-weight: bold;
@@ -119,7 +149,6 @@
   opacity: 1;
 }
 
-
 @media (max-width: 768px) {
   .app {
     padding-top: 0;
@@ -128,20 +157,15 @@
     padding-top: 0;
   }
 }
-@media (max-width:500px){
-  :host /deep/ .about .theme-hero--natural {
-    padding: 30px;
-    width: auto;
+@media (max-width: 950px) {
+  :host /deep/ .about .theme-body-text .content div.col-60,
+  :host /deep/ .about .theme-body-text .content div.col-40 {
+    width: 100%;
     float: none;
+    padding: 0;
   }
-  :host /deep/ .about .theme-hero--natural .theme-hero__image {
-    display: none;
-  }
-  :host /deep/ .about .theme-hero--natural .theme-hero__image--alt {
-    display: block;
-  }
-  :host /deep/ .about .theme-body-text {
-    max-width: none;
-    float: none;
+  :host /deep/ .about .theme-body-text .content p,
+  :host /deep/ .about .theme-body-text .content div.col-40 p {
+    margin-top: 1.5rem;
   }
 }

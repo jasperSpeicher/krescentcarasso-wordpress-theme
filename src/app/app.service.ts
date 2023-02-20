@@ -1,12 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable } from "@angular/core";
 
-import 'rxjs/add/operator/map';
+import "rxjs/add/operator/map";
 
-const baseUrl = window ? window.location.origin : 'http://krescentcarasso.jasperspeicher.codes';
+const baseUrl = "http://krescentcarasso.com";
 
 @Injectable()
 export class AppService {
-
   public static _wpBase = `${baseUrl}/wp-json/`;
-
 }
