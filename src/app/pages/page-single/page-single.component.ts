@@ -193,16 +193,16 @@ export class PageSingleComponent implements OnInit, OnDestroy, AfterViewInit, Af
     this.subscription.add(
       this.menuService.getMenuObservable().subscribe((menu) => {
         this.subscription.add(menu.getActiveParentObservable().subscribe((activeParent) => {
-          this.lightbox.setClassName(menu.slug === 'explore' ? 'theme-image-grid__image--active' : null);
+          this.lightbox.setClassName(null);
           let images;
-          if (menu.slug === 'collections' || menu.slug === 'projects') {
+          // if (menu.slug === 'collections' || menu.slug === 'projects') {
             images = this.images;
-          }
-          if (menu.slug === 'explore') {
-            images = this.images.filter(i => !i.hidden);
-          }
+          // }
+          // if (menu.slug === 'explore') {
+            // images = this.images.filter(i => !i.hidden);
+          // }
           const imageSet = !!images && images
-            .filter(i => !i.hidden)
+            // .filter(i => !i.hidden)
             .map(i => ({
               src: i.url,
               width: i.width,

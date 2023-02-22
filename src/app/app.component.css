@@ -19,7 +19,13 @@
 }
 
 :host /deep/ .explore.all .theme-image-grid__image {
-  opacity: 0.8;
+  opacity: 0.4;
+}
+:host /deep/ .explore .theme-image-grid__image {
+  opacity: 0.4;
+}
+:host /deep/ .explore .theme-image-grid__image.theme-image-grid__image--active {
+  opacity: 1;
 }
 
 :host /deep/ .contact .theme-hero,
