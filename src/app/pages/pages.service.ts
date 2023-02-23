@@ -37,6 +37,40 @@ export class PagesService {
     );
   }
 
+  getAllImagesInAllPages(): Observable<
+    [
+      {
+        thumbnail: string;
+        "thumbnail-width": number;
+        "thumbnail-height": number;
+        medium: string;
+        "medium-width": number;
+        "medium-height": number;
+        medium_large: string;
+        "medium_large-width": number;
+        "medium_large-height": number;
+        large: string;
+        "large-width": number;
+        "large-height": number;
+      }
+    ]
+  > {
+    return ((this.pages && Observable.of(this.pages)) || this.pagesRequest).map(
+      (pages) =>
+        pages.flatMap((p) =>
+          p.acf.collection
+            ? p.acf.collection
+                .filter((c) => c.image || (c.image_one && c.image_two))
+                .flatMap((c) => {
+                  return c.image
+                    ? [c.image.sizes]
+                    : [c.image_one.sizes, c.image_two.sizes];
+                })
+            : []
+        )
+    );
+  }
+
   submitContactForm(formData: FormData, formId): Promise<any> {
     return this.http
       .post(
