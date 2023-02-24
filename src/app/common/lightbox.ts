@@ -224,7 +224,6 @@ export class LightBox {
         height: bounds.width * naturalRatio,
       };
       const largeImage = element.getAttribute("data-src-large");
-      this._enlargedImageElementImage.src = largeImage;
       this.currentSetIndex = this.imageSet.findIndex(
         (i: { src: string }) => i.src === src || i.src === largeImage
       );
@@ -233,7 +232,16 @@ export class LightBox {
       );
       this._enlargedImageElement.style["z-index"] = "101";
       this._enlargedImageElement.style.backgroundSize = "cover";
-      this._enlargedImageElement.style.backgroundImage = `url('${src}')`;
+
+      this._enlargedImageElementImage.src = "";
+      this._enlargedImageElement.style.backgroundImage = "";
+      const loadingImage = new Image();
+      loadingImage.src = largeImage;
+      loadingImage.onload = () =>
+        (this._enlargedImageElementImage.src = largeImage);
+      setTimeout(() => {
+        this._enlargedImageElement.style.backgroundImage = `url('${src}')`;
+      });
       // this._enlargedImageElement.style.transition = 'all 0s';
       this.toggleDimensionTransitions(true);
       ["top", "left", "width", "height"].forEach((key) => {
