@@ -40,18 +40,37 @@ export class PagesService {
   getAllImagesInAllPages(): Observable<
     [
       {
-        thumbnail: string;
-        "thumbnail-width": number;
-        "thumbnail-height": number;
-        medium: string;
-        "medium-width": number;
-        "medium-height": number;
-        medium_large: string;
-        "medium_large-width": number;
-        "medium_large-height": number;
-        large: string;
-        "large-width": number;
-        "large-height": number;
+        ID: number;
+        alt: string;
+        author: string;
+        caption: string;
+        date: string;
+        description: string;
+        filename: string;
+        height: number;
+        icon: string;
+        id: number;
+        mime_type: string;
+        modified: string;
+        name: string;
+        title: string;
+        type: "image";
+        url: string;
+        width: number;
+        sizes: {
+          thumbnail: string;
+          "thumbnail-width": number;
+          "thumbnail-height": number;
+          medium: string;
+          "medium-width": number;
+          "medium-height": number;
+          medium_large: string;
+          "medium_large-width": number;
+          "medium_large-height": number;
+          large: string;
+          "large-width": number;
+          "large-height": number;
+        };
       }
     ]
   > {
@@ -62,9 +81,7 @@ export class PagesService {
             ? p.acf.collection
                 .filter((c) => c.image || (c.image_one && c.image_two))
                 .flatMap((c) => {
-                  return c.image
-                    ? [c.image.sizes]
-                    : [c.image_one.sizes, c.image_two.sizes];
+                  return c.image ? [c.image] : [c.image_one, c.image_two];
                 })
             : []
         )
