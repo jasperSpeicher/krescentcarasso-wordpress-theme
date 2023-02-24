@@ -163,9 +163,6 @@ export class PageSingleComponent
 
       // if the parent is 'explore' then show the explore page...
       if (parent === "explore") {
-        this.pagesService
-        .getAllImagesInAllPages()
-        .subscribe((i) => console.log(i));
         if (!this.page || this.page.slug !== "explore") {
           this.page = null;
           this.getPage("explore", slug);
