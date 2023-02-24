@@ -100,7 +100,7 @@ export class PageSingleComponent
   }
 
   getPage(parentSlug, termSlug?) {
-    this.pagesService.getPage(parentSlug).subscribe( async (res) => {
+    this.pagesService.getPage(parentSlug).subscribe(async (res) => {
       if (!res[0]) {
         return;
       }
@@ -113,14 +113,18 @@ export class PageSingleComponent
         : this.page.acf.gallery;
       if (!!this.taggedImages) {
         // remove tagged images from filler so that they are not duped
-        const allSiteImages = await this.pagesService.getAllImagesInAllPages().toPromise()
-        const fillerImages = allSiteImages.filter(
-          (fillerImage) =>
-            this.images.findIndex((tagged) => fillerImage.id === tagged.id) ===
-            -1
-        );
-        this.images = this.images
-          .concat(fillerImages)
+        const allSiteImages = await this.pagesService
+          .getAllImagesInAllPages()
+          .toPromise();
+        const fillerImages = allSiteImages
+          .filter(
+            (fillerImage) =>
+              this.images.findIndex(
+                (tagged) => fillerImage.id === tagged.id
+              ) === -1
+          )
+          .sort((a, b) => Math.random() * 2 - 1);
+        this.images = this.images.concat(fillerImages);
       }
       this.imageGridHeight = 0;
       this.imagesByFours = !this.showPackery ? this.getImagesByFours() : null;
