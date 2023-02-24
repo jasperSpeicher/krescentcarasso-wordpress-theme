@@ -47,6 +47,21 @@
   height: 72px;
 }
 
+.theme-image-grid__lightbox-close {
+  position: fixed;
+  top: 20px;
+  right:25px;
+  font-size: 40px;
+  background-color: transparent;
+  border: none;
+  color: #666;
+}
+.theme-image-grid__lightbox-close:hover {
+  cursor: pointer;
+  color:#000;
+}
+
+
 .theme-image-grid__lightbox-previous {
   left: 50px;
 }
