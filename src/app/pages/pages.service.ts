@@ -37,6 +37,57 @@ export class PagesService {
     );
   }
 
+  getAllImagesInAllPages(): Observable<
+    [
+      {
+        ID: number;
+        alt: string;
+        author: string;
+        caption: string;
+        date: string;
+        description: string;
+        filename: string;
+        height: number;
+        icon: string;
+        id: number;
+        mime_type: string;
+        modified: string;
+        name: string;
+        title: string;
+        type: "image";
+        url: string;
+        width: number;
+        sizes: {
+          thumbnail: string;
+          "thumbnail-width": number;
+          "thumbnail-height": number;
+          medium: string;
+          "medium-width": number;
+          "medium-height": number;
+          medium_large: string;
+          "medium_large-width": number;
+          "medium_large-height": number;
+          large: string;
+          "large-width": number;
+          "large-height": number;
+        };
+      }
+    ]
+  > {
+    return ((this.pages && Observable.of(this.pages)) || this.pagesRequest).map(
+      (pages) =>
+        pages.flatMap((p) =>
+          p.acf.collection
+            ? p.acf.collection
+                .filter((c) => c.image || (c.image_one && c.image_two))
+                .flatMap((c) => {
+                  return c.image ? [c.image] : [c.image_one, c.image_two];
+                })
+            : []
+        )
+    );
+  }
+
   submitContactForm(formData: FormData, formId): Promise<any> {
     return this.http
       .post(
