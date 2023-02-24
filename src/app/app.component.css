@@ -54,9 +54,9 @@
   margin-top: 0;
   margin-bottom: 1.5rem;
 }
-:host /deep/ .about .theme-body-text .content p a {
+/* :host /deep/ .about .theme-body-text .content p a {
   text-decoration: underline;
-}
+} */
 :host /deep/ a[href="http://krescentcarasso.com/contact/"],
 :host /deep/ a[href="https://krescentcarasso.com/contact/"]
 {
