@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 
 import "rxjs/add/operator/map";
 
-const baseUrl = "https://krescentcarasso.com";
+const baseUrl = window.location.origin;
 
 @Injectable()
 export class AppService {
