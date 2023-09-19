@@ -19,6 +19,9 @@ import { LightBox } from "../../common/lightbox";
 import { chunkReducer } from "../../common/helpers";
 import { Subscription } from "rxjs";
 
+const MAX_IMAGES_PER_ROW = 5;
+const MAX_ROW_HEIGHT = 480;
+
 @Component({
   selector: "app-page-single",
   templateUrl: "./page-single.component.html",
@@ -32,9 +35,10 @@ export class PageSingleComponent
   menu: Menu = null;
   images: Array<any> = null;
   taggedImages: Array<{ tag_name: string; images: any[] }> = null;
-  imagesByFours = [];
+  rowImageGroups = null;
   imageRowStyles = [];
   imageGridHeight = 0;
+  maxImageRowHeight = Number.POSITIVE_INFINITY;
   termSlug: string = null;
   fadeInHero = false;
   fadeInPackery = false;
@@ -67,10 +71,10 @@ export class PageSingleComponent
       if (this.lightbox) {
         this.lightbox.resize();
       }
-      if (this.imagesByFours) {
-        this.positionImageRows();
+      if (this.rowImageGroups) {
+        this.computeRowImageCount();
       }
-    }, 1000);
+    }, 200);
   }
 
   get sanitizedContent() {
@@ -86,8 +90,8 @@ export class PageSingleComponent
   get showImageRows() {
     return (
       !!this.page &&
-      !!this.imagesByFours &&
-      this.imagesByFours.length > 0 &&
+      !!this.rowImageGroups &&
+      this.rowImageGroups.length > 0 &&
       !!this.imageRowStyles &&
       this.imageRowStyles.length > 0 &&
       this.page.acf.grid_type === "rows"
@@ -97,6 +101,20 @@ export class PageSingleComponent
   getContactFormId(content: string) {
     const match = content.match(/id="wpcf7-f([^-]+)-\S+"/);
     return match ? match[1] : null;
+  }
+
+  computeRowImageCount() {
+    this.maxImageRowHeight = Number.POSITIVE_INFINITY;
+    let imagesPerRow = 1;
+    while (
+      !this.showPackery &&
+      // maxImageRowHeight is set by positionImageRows()
+      this.maxImageRowHeight > MAX_ROW_HEIGHT &&
+      imagesPerRow <= MAX_IMAGES_PER_ROW
+    ) {
+      this.rowImageGroups = this.getRowImageGroups(imagesPerRow++);
+      this.positionImageRows();
+    }
   }
 
   getPage(parentSlug, termSlug?) {
@@ -126,15 +144,11 @@ export class PageSingleComponent
           .sort((a, b) => Math.random() * 2 - 1);
         this.images = this.images.concat(fillerImages);
       }
-      this.imageGridHeight = 0;
-      this.imagesByFours = !this.showPackery ? this.getImagesByFours() : null;
+      this.computeRowImageCount();
       this.fadeInHero = false;
       this.fadeInPackery = false;
       this.showBackTopButton = false;
       this.heroSrc = null;
-      if (this.imagesByFours) {
-        this.positionImageRows();
-      }
       setTimeout(() => {
         this.contactFormId = this.getContactFormId(this.page.content.rendered);
         this.contactFormErrorMessage = null;
@@ -277,15 +291,18 @@ export class PageSingleComponent
     }
   }
 
-  getImagesByFours() {
-    return this.images ? this.images.reduce(chunkReducer(4), [[]]) : [];
+  getRowImageGroups(count: number) {
+    return this.images ? this.images.reduce(chunkReducer(count), [[]]) : [];
   }
 
   positionImageRows() {
+    this.imageGridHeight = 0;
     const padding = window.innerWidth > 768 ? 10 : 0;
-    const minRatioDivisor = 3;
+    // uncomment this to prevent really tall rows
+    // const minRatioDivisor = 3;
     this.imageRowStyles = [];
-    this.imagesByFours.forEach((rowImages: any[]) => {
+    const rowImageCount = this.rowImageGroups[0].length;
+    this.rowImageGroups.forEach((rowImages: any[]) => {
       let rowWidth = document.querySelector(".image-grids").clientWidth;
       let heights = [];
       let widths = [];
@@ -295,32 +312,50 @@ export class PageSingleComponent
         widths[i] = image.width;
         heights[i] = image.height;
       });
+      // to scale all of the images to the same target height
+      // we must multiply each image's dimensions
+      // by the target height divided by the image height
+      //
+      // we compute the target height by determining the row's height
+      // when all of its images are scaled to fill the row
+      //
       let imagesWidth = widths.reduce((sum, w, i) => {
         return sum + w / heights[i];
       }, 0);
-      let ratio = (rowWidth - (rowImages.length - 1) * padding) / imagesWidth;
-      ratio = Math.min(ratio, rowWidth / minRatioDivisor);
+      const computedHeight =
+        (rowWidth - (rowImages.length - 1) * padding) / imagesWidth;
+      let targetImageHeight =
+        rowImages.length === rowImageCount
+          ? computedHeight
+          : Math.min(computedHeight, MAX_ROW_HEIGHT);
+      // uncomment this to prevent really tall rows
+      // targetImageHeight = Math.min(targetImageHeight, rowWidth / minRatioDivisor);
       rowImages.forEach((image: any, i) => {
         let imageStyles: any = {};
-        imageStyles.width = (ratio * widths[i]) / heights[i] + "px";
+        imageStyles.width = (targetImageHeight * widths[i]) / heights[i] + "px";
         imageStyles.left =
           widths.slice(0, i).reduce(function (sum, w, j) {
-            return sum + (padding + (ratio * widths[j]) / heights[j]);
+            return (
+              sum + (padding + (targetImageHeight * widths[j]) / heights[j])
+            );
           }, 0) + "px";
-        imageStyles.height = ratio + "px";
+        imageStyles.height = targetImageHeight + "px";
         styles.images.push(imageStyles);
       });
-      styles.row.height = padding + ratio + "px";
+      styles.row.height = padding + targetImageHeight + "px";
       styles.row.width =
         widths.reduce(function (sum, w, j) {
-          return sum + (padding + (ratio * widths[j]) / heights[j]);
+          return sum + (padding + (targetImageHeight * widths[j]) / heights[j]);
         }, 0) -
         padding +
         "px";
-      styles.row.margin = "0 auto";
+      // styles.row.margin = "0 auto";
     });
-    this.imageGridHeight = this.imageRowStyles.reduce((sum, row) => {
-      return sum + parseInt(row.height, 10);
+    this.maxImageRowHeight = 0;
+    this.imageGridHeight = this.imageRowStyles.reduce((sum, { row }) => {
+      const height = parseInt(row.height, 10);
+      this.maxImageRowHeight = Math.max(this.maxImageRowHeight, height);
+      return sum + height;
     }, 0);
   }
 

@@ -65,7 +65,7 @@
 }
 
 .theme-page-body, .image-grids {
-  max-width: 1600px;
+  /* max-width: 1600px; */
   padding: 0;
 }
 .image-grids__flat-list {
