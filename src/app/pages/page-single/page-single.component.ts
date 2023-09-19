@@ -19,8 +19,8 @@ import { LightBox } from "../../common/lightbox";
 import { chunkReducer } from "../../common/helpers";
 import { Subscription } from "rxjs";
 
-const MAX_IMAGES_PER_ROW = 5;
-const MAX_ROW_HEIGHT = 480;
+const MAX_IMAGES_PER_ROW = 4;
+const MAX_ROW_HEIGHT = 520;
 
 @Component({
   selector: "app-page-single",
@@ -297,7 +297,7 @@ export class PageSingleComponent
 
   positionImageRows() {
     this.imageGridHeight = 0;
-    const padding = window.innerWidth > 768 ? 10 : 0;
+    const padding = window.innerWidth > 768 ? 6 : 0;
     // uncomment this to prevent really tall rows
     // const minRatioDivisor = 3;
     this.imageRowStyles = [];
