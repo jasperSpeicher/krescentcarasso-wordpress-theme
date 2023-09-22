@@ -178,7 +178,6 @@ export class PageSingleComponent
     this.route.params.forEach((params: Params) => {
       let parent = params["parent"];
       let slug = params["slug"];
-
       // if the parent is 'explore' then show the explore page...
       if (parent === "explore") {
         if (!this.page || this.page.slug !== "explore") {
@@ -196,7 +195,8 @@ export class PageSingleComponent
           this.getPage(slug);
         } else {
           this.page = null;
-          this.getPage(this.route.snapshot.url[0].path);
+          const page = this.route.snapshot.url[0] && this.route.snapshot.url[0].path;
+          this.getPage(page || "home");
         }
       }
     });
@@ -301,7 +301,11 @@ export class PageSingleComponent
     // uncomment this to prevent really tall rows
     // const minRatioDivisor = 3;
     this.imageRowStyles = [];
-    const rowImageCount = this.rowImageGroups[0].length;
+    const rowImageCount =
+      this.rowImageGroups[0] && this.rowImageGroups[0].length;
+    if (!rowImageCount) {
+      return;
+    }
     this.rowImageGroups.forEach((rowImages: any[]) => {
       let rowWidth = document.querySelector(".image-grids").clientWidth;
       let heights = [];

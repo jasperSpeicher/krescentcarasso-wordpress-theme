@@ -29,7 +29,7 @@ export class LightBox {
   }
 
   addEventListener(
-    element: HTMLElement | Window,
+    element: HTMLElement | Window | Document,
     event: string,
     listener: EventListenerObject
   ) {
@@ -90,6 +90,15 @@ export class LightBox {
       );
       this.addEventListener(window, "hashchange", this.onHashChange.bind(this));
       this.addEventListener(window, "resize", this.resize.bind(this));
+      this.addEventListener(
+        document,
+        "scroll",
+        function () {
+          if (document.scrollingElement.scrollTop!==0) {
+            window["lightboxScrollTop"] = document.scrollingElement.scrollTop;
+          }
+        }.bind(this)
+      );
       this.onHashChange();
       this.initialized = true;
       this._open = false;
@@ -295,6 +304,7 @@ export class LightBox {
     );
     this._enlargedImageElementImage.setAttribute("style", "");
     this._open = false;
+    document.scrollingElement.scrollTop = window["lightboxScrollTop"];
   }
 
   resize() {

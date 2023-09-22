@@ -58,6 +58,16 @@ const routes: Routes = [
     resolve: [DelayResolve],
   },
   {
+    path: 'spaces',
+    component: PageSingleComponent,
+    resolve: [DelayResolve],
+  },
+  {
+    path: 'eat-drink',
+    component: PageSingleComponent,
+    resolve: [DelayResolve],
+  },
+  {
     path: 'clients',
     component: PageSingleComponent,
     resolve: [DelayResolve],
@@ -77,7 +87,7 @@ const routes: Routes = [
   },
   {
     path: '',
-    component: PageHomeComponent,
+    component: PageSingleComponent,
     pathMatch: 'full',
     resolve: [DelayResolve],
   },

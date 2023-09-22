@@ -1,19 +1,17 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { MenuService } from './menu.service';
-import 'rxjs/add/operator/filter';
-import { Router } from '@angular/router';
+import { Component, OnInit, Input } from "@angular/core";
+import { MenuService } from "./menu.service";
+import "rxjs/add/operator/filter";
+import { Router } from "@angular/router";
 
 @Component({
-  selector: 'theme-menu',
-  templateUrl: './menu.component.html',
-  styleUrls: ['./menu.component.css']
+  selector: "theme-menu",
+  templateUrl: "./menu.component.html",
+  styleUrls: ["./menu.component.css"],
 })
 export class MenuComponent implements OnInit {
-
   @Input() pageClasses: string;
 
-  constructor(private menuService: MenuService, private router: Router) {
-  }
+  constructor(private menuService: MenuService, private router: Router) {}
 
   get menu() {
     return this.menuService.menu;
@@ -24,11 +22,11 @@ export class MenuComponent implements OnInit {
   }
 
   path(parentSlug: string, childSlug?: string) {
-    return parentSlug + (childSlug !== undefined ? '/' + childSlug : '');
+    return parentSlug + (childSlug !== undefined ? "/" + childSlug : "");
   }
 
   navigate(path: string) {
-    this.router.navigate(path.split('/'));
+    this.router.navigate(path.split("/"));
   }
 
   linkActive(url: string) {
@@ -40,9 +38,7 @@ export class MenuComponent implements OnInit {
   }
 
   toggleMobile() {
-    if (this.menu.mobileVisible &&
-      (!!this.router.url.match(/projects$/) ||
-      !!this.router.url.match(/collections$/))) {
+    if (this.menu.mobileVisible && !!this.router.url.match(/projects$/)) {
       // navigate back so that the blank page is not showing when the menu closes
       history.back();
     }
@@ -66,22 +62,20 @@ export class MenuComponent implements OnInit {
   }
 
   get headerClasses() {
-    const pageClasses = this.pageClasses.split(' ');
+    const pageClasses = this.pageClasses.split(" ");
     const classes = pageClasses.reduce((obj, c) => {
       obj[c] = true;
       return obj;
     }, {});
     Object.assign(classes, {
-      'theme-header': true,
-      'theme-header--mobile-menu-visible': this.mobileVisible,
-      'theme-header--menu-open': this.menuOpen,
-      'theme-header--show-grid': this.showingGrid,
-      'theme-header--menu-fade-out': this.fadeOut,
+      "theme-header": true,
+      "theme-header--mobile-menu-visible": this.mobileVisible,
+      "theme-header--menu-open": this.menuOpen,
+      "theme-header--show-grid": this.showingGrid,
+      "theme-header--menu-fade-out": this.fadeOut,
     });
     return classes;
   }
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }

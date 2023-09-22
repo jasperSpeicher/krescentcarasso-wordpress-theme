@@ -1,8 +1,8 @@
 .theme-header h1 {
-  font-family: "Montserrat", serif;
-  font-size: 2.25rem;
-  letter-spacing: 18px;
-  line-height: 1.75;
+  font-family: "Lexend", sans-serif;
+  font-size: 3rem;
+  letter-spacing: 13px;
+  line-height: 1.5;
   font-weight: 200;
   text-transform: lowercase;
 }
@@ -28,7 +28,7 @@
   height: 9.25rem;
   overflow: hidden;
   background-color: #fff;
-  font-weight: 100;
+  font-weight: 300;
   pointer-events: none;
   /*transition: height 400ms ease;*/
 }
@@ -80,14 +80,14 @@
   padding: 4.8rem 0 0 0;
   margin: 0;
   font-size: 1.25rem;
-  line-height: 1;
+  line-height: 1.5;
   list-style: none;
   text-align: center;
 }
 
 .theme-menu li {
   display: inline-block;
-  padding: 0.75rem 1rem;
+  padding: 1rem 1rem;
 }
 
 .theme-menu > li > a {
@@ -195,7 +195,7 @@
   padding: 0 15px 0 15px;
   height: 0;
   width: 100%;
-  max-width: 1050px;
+  max-width: 1500px;
   font-size: 1.5rem;
   line-height: 1;
   list-style: none;
@@ -214,7 +214,7 @@
 }
 
 .menu-image-grid__item {
-  padding: 0 1.25rem 2.5rem 1.25rem;
+  padding: 0 0.3125rem 0.625rem 0.3125rem;
   opacity: 1;
   transition: opacity 400ms ease;
 }
@@ -286,13 +286,15 @@ a:active, a:visited, a:focus {
 
 @media (max-width: 768px) {
   .theme-header {
-    height: 7.25rem;
+    height: 9.25rem;
   }
   .theme-header h1 {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    max-width: 300px;
   }
   .menu-image-grid {
-    top: 7.25rem;
+    top: 9.25rem;
   }
   .menu-image-grid__item {
     padding: 0 0.25rem 0.5rem 0.25rem;
@@ -300,8 +302,8 @@ a:active, a:visited, a:focus {
     transition: opacity 400ms ease;
   }
   .theme-menu{
-    font-size: 1.25rem;
-    padding-top: 3.7rem;
+    font-size: 1rem;
+    padding-top: 5.75rem;
   }
   .theme-menu li {
     display: inline-block;
