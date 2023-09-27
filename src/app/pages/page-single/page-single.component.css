@@ -188,6 +188,13 @@ img {
   pointer-events: none;
 }
 
+:host /deep/ input.wpcf7-submit {
+  background-color: #000;
+  color: #fff;
+  border: none;
+  padding: 0.5em 1em;
+}
+
 @media (max-width: 1064px) {
   .theme-body-text {
     padding-left: 2rem;

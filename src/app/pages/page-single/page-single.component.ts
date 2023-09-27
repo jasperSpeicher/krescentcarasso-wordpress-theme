@@ -142,11 +142,13 @@ export class PageSingleComponent
       });
       const textarea = document.querySelector("textarea");
       if (textarea) {
-        textarea.innerHTML = textarea.value;        
+        textarea.innerHTML = textarea.value;
       }
-      this.sanitizedContent = this.sanitizer.bypassSecurityTrustHtml(
-        contentNode.innerHTML
-      );
+      if (contentNode.innerHTML.trim()) {
+        this.sanitizedContent = this.sanitizer.bypassSecurityTrustHtml(
+          contentNode.innerHTML
+        );
+      }
     }
   }
 
