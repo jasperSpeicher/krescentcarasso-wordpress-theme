@@ -91,15 +91,6 @@ export class LightBox {
       );
       this.addEventListener(window, "hashchange", this.onHashChange.bind(this));
       this.addEventListener(window, "resize", this.resize.bind(this));
-      this.addEventListener(
-        document,
-        "scroll",
-        function () {
-          if (document.scrollingElement.scrollTop !== 0) {
-            this.lightboxScrollTop = document.scrollingElement.scrollTop;
-          }
-        }.bind(this)
-      );
       this.onHashChange();
       this.initialized = true;
       this._open = false;
@@ -192,6 +183,9 @@ export class LightBox {
           this.setImage(this.imageSet.find((data) => data.src === url));
         }
       }
+      if (document.scrollingElement.scrollTop !== 0) {
+        this.lightboxScrollTop = document.scrollingElement.scrollTop;
+      }
     } else {
       this.reset();
       // history.pushState({}, location.href.split('#')[0]);
@@ -209,9 +203,9 @@ export class LightBox {
     }
   }
 
-  onReset() {
-    // history.replaceState(null, null, window.location.href.split('#')[0]);
-    // this.reset();
+  onReset(event: MouseEvent) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
     location.hash = "";
   }
 
