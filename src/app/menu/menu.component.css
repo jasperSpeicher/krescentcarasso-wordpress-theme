@@ -306,11 +306,16 @@ a:focus {
   }
   .theme-menu {
     font-size: 0.9rem;
-    padding-top: 5.75rem;
+    padding-top: 6.25rem;
   }
   .theme-menu li {
     display: inline-block;
+    padding: 0;
+  }
+  .theme-menu li > a,
+  .theme-menu li > a:active {
     padding: 0.5rem;
+    padding-bottom: 1.5rem;
   }
   .theme-menu li.theme-menu__item.explore {
     display: none;
