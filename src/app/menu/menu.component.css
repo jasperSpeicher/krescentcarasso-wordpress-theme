@@ -305,7 +305,7 @@ a:focus {
     transition: opacity 400ms ease;
   }
   .theme-menu {
-    font-size: 1rem;
+    font-size: 0.9rem;
     padding-top: 5.75rem;
   }
   .theme-menu li {
