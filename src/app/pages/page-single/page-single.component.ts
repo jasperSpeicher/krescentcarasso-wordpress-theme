@@ -7,6 +7,8 @@ import {
   ElementRef,
   HostListener,
   AfterViewChecked,
+  OnChanges,
+  DoCheck,
 } from "@angular/core";
 import { DomSanitizer } from "@angular/platform-browser";
 import { Page } from "../page";
@@ -28,7 +30,7 @@ const MAX_ROW_HEIGHT = 520;
   styleUrls: ["./page-single.component.css"],
 })
 export class PageSingleComponent
-  implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked
+  implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked, DoCheck
 {
   @ViewChild(PackeryComponent) packeryComponent: PackeryComponent;
   page: Page;
@@ -49,6 +51,7 @@ export class PageSingleComponent
   contactFormErrorMessage: string;
   contactFormData: FormData;
   subscription = new Subscription();
+  sanitizedContent = null;
 
   heroSrc = null;
   altHeroSrc = null;
@@ -75,10 +78,6 @@ export class PageSingleComponent
         this.computeRowImageCount();
       }
     }, 200);
-  }
-
-  get sanitizedContent() {
-    return this.sanitizer.bypassSecurityTrustHtml(this.page.content.rendered);
   }
 
   get showPackery() {
@@ -117,12 +116,49 @@ export class PageSingleComponent
     }
   }
 
+  onChangeForm() {
+    this.sanitizedContent = this.sanitizer.bypassSecurityTrustHtml(
+      document.querySelector(".content").innerHTML
+    );
+    console.log(this.sanitizedContent);
+  }
+
+  ngDoCheck() {
+    const contentNode = document.querySelector(".content");
+    if (contentNode && this.sanitizedContent) {
+      Array.from(document.querySelectorAll("input"))
+        .filter(
+          (i: HTMLInputElement) =>
+            !!["your-name", "your-email", "your-subject"].find(
+              (name) => name === i.getAttribute("name")
+            )
+        )
+        .forEach((element) => {
+          element.setAttribute("value", element.value);
+        });
+      (i: HTMLInputElement) => ({
+        value: i.value,
+        name: i.getAttribute("name"),
+      });
+      const textarea = document.querySelector("textarea");
+      if (textarea) {
+        textarea.innerHTML = textarea.value;        
+      }
+      this.sanitizedContent = this.sanitizer.bypassSecurityTrustHtml(
+        contentNode.innerHTML
+      );
+    }
+  }
+
   getPage(parentSlug, termSlug?) {
     this.pagesService.getPage(parentSlug).subscribe(async (res) => {
       if (!res[0]) {
         return;
       }
       this.page = res[0] as Page;
+      this.sanitizedContent = this.sanitizer.bypassSecurityTrustHtml(
+        this.page.content.rendered
+      );
       this.taggedImages = this.page.acf.tagged_gallery;
       this.images = this.taggedImages
         ? this.taggedImages.reduce((images, taggedGallery) => {
@@ -195,7 +231,8 @@ export class PageSingleComponent
           this.getPage(slug);
         } else {
           this.page = null;
-          const page = this.route.snapshot.url[0] && this.route.snapshot.url[0].path;
+          const page =
+            this.route.snapshot.url[0] && this.route.snapshot.url[0].path;
           this.getPage(page || "home");
         }
       }

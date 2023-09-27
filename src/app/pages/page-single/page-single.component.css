@@ -179,7 +179,6 @@ img {
 }
 
 .theme-body-text__contact-form-error-message {
-  max-width: 600px;
   margin: 0 auto;
   font-weight: 600;
   margin-bottom: 3rem;
@@ -246,6 +245,9 @@ img {
   .image-grids__flat-list > div {
     padding-bottom: 6px;
   }
+  .image-grids__flat-list.row {
+    padding: 0 6px;
+  }
   .image-grids .image-rows,
   .image-grids .packery-container {
     display: none;
@@ -258,6 +260,17 @@ img {
   .theme-collection__one-image div,
   .theme-collection__two-images div {
     padding-bottom: 6px;
+  }
+}
+
+@media(min-width: 1920px){
+  .theme-page-body {
+    width: 83%;
+    max-width: none;
+  }  
+  .theme-collection__lightbox-area {
+    max-width: 2400px;
+    margin: 0 auto;
   }
 }
 

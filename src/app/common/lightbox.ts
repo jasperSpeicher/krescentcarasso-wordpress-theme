@@ -14,6 +14,7 @@ export class LightBox {
   private currentSetIndex = 0;
   private className: string;
   private _open = false;
+  private lightboxScrollTop = null;
 
   constructor(
     private _imageGridElement: HTMLElement,
@@ -94,8 +95,8 @@ export class LightBox {
         document,
         "scroll",
         function () {
-          if (document.scrollingElement.scrollTop!==0) {
-            window["lightboxScrollTop"] = document.scrollingElement.scrollTop;
+          if (document.scrollingElement.scrollTop !== 0) {
+            this.lightboxScrollTop = document.scrollingElement.scrollTop;
           }
         }.bind(this)
       );
@@ -304,7 +305,7 @@ export class LightBox {
     );
     this._enlargedImageElementImage.setAttribute("style", "");
     this._open = false;
-    document.scrollingElement.scrollTop = window["lightboxScrollTop"];
+    document.scrollingElement.scrollTop = this.lightboxScrollTop;
   }
 
   resize() {
