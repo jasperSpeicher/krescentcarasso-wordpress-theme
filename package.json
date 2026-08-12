@@ -14,6 +14,8 @@
     "build": "ng build --sourcemaps=false",
     "build:watch": "npm run build && ng build --watch",
     "build:prod": "ng build --prod",
+    "build:docker": "./scripts/build-in-docker.sh build:prod",
+    "verify:prod": "node scripts/compare-to-production.js",
     "deploy:prod": "scp -r ./dist root@jasperspeicher.codes:/var/www/krescentcarasso/wp-content/themes/krescentcarasso-wordpress-theme",
     "deploy:staging": "scp -r ./dist root@jasperspeicher.codes:/var/www/krescentcarasso/staging/wp-content/themes/krescentcarasso-wordpress-theme"
   },
