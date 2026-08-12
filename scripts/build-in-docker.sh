@@ -38,7 +38,16 @@ fi
 
 echo "==> building with ${IMAGE} (${PLATFORM}), target: ${TARGET}"
 
-docker run --rm -it \
+# Only allocate a TTY when there is one, so this works from CI and from tooling.
+# Plain string rather than an array: macOS ships bash 3.2, where expanding an
+# empty array under `set -u` is an error.
+TTY_FLAGS=""
+if [ -t 0 ] && [ -t 1 ]; then
+  TTY_FLAGS="-it"
+fi
+
+# shellcheck disable=SC2086 # intentional word splitting: empty means no flag
+docker run --rm ${TTY_FLAGS} \
   --platform "${PLATFORM}" \
   -v "${REPO_ROOT}":/app \
   -v "${VOLUME}":/app/node_modules \

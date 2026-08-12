@@ -120,7 +120,6 @@ export class PageSingleComponent
     this.sanitizedContent = this.sanitizer.bypassSecurityTrustHtml(
       document.querySelector(".content").innerHTML
     );
-    console.log(this.sanitizedContent);
   }
 
   ngDoCheck() {
