@@ -18,14 +18,15 @@
              [attr.data-height]="image.height"
              [attr.data-src]="image.sizes.large"
              [attr.data-src-large]="image.url">
-          <img [src]="image.sizes.large">
+          <img [src]="image.sizes.large" [alt]="altFor(image)" loading="lazy" decoding="async">
         </div>
       </div>
     </div>
     <div *ngIf="!!page && !!images && images.length > 0 "
          class="image-grids__flat-list row">
       <div *ngFor="let image of images" class="col-12">
-        <img [src]="image.sizes.large" [attr.data-src-large]="image.url">
+        <img [src]="image.sizes.large" [attr.data-src-large]="image.url" [alt]="altFor(image)"
+             loading="lazy" decoding="async">
       </div>
     </div>
   </div>
@@ -44,12 +45,15 @@
       <div class="theme-hero__image">
         <img *ngIf="page && page.acf?.hero_image && heroSrc"
              [class.theme-hero__image--loaded]="!!heroSrc"
-             [src]="heroSrc">
+             [src]="heroSrc"
+             [alt]="altFor(page.acf.hero_image)"
+             fetchpriority="high"><!-- hero is the LCP image: never lazy-load -->
       </div>
       <div class="theme-hero__image--alt">
         <img *ngIf="page && page.acf?.grid_image && altHeroSrc"
              [class.theme-hero__image--loaded]="!!altHeroSrc"
-             [src]="altHeroSrc">
+             [src]="altHeroSrc"
+             [alt]="altFor(page.acf.grid_image)">
       </div>
       <h2>{{ page?.title.rendered }}</h2>
     </div>
@@ -72,7 +76,8 @@
                  [attr.data-width]="layout.image.width"
                  [attr.data-src-large]="layout.image.url"
                  [attr.data-src]="layout.image.url">
-              <img src="{{ layout.image.url }}">
+              <img src="{{ layout.image.url }}" [alt]="altFor(layout.image)"
+                   loading="lazy" decoding="async">
             </div>
           </div>
           <div *ngIf="layout.acf_fc_layout == 'two_images'" class="theme-collection__two-images row">
@@ -81,14 +86,16 @@
                  [attr.data-width]="layout.image_one.width"
                  [attr.data-src-large]="layout.image_one.url"
                  [attr.data-src]="layout.image_one.url">
-              <img src="{{ layout.image_one.url }}">
+              <img src="{{ layout.image_one.url }}" [alt]="altFor(layout.image_one)"
+                   loading="lazy" decoding="async">
             </div>
             <div class="col-xs-6"
                  [attr.data-height]="layout.image_two.height"
                  [attr.data-width]="layout.image_two.width"
                  [attr.data-src-large]="layout.image_two.url"
                  [attr.data-src]="layout.image_two.url">
-              <img src="{{ layout.image_two.url }}">
+              <img src="{{ layout.image_two.url }}" [alt]="altFor(layout.image_two)"
+                   loading="lazy" decoding="async">
             </div>
           </div>
         </ng-template>
@@ -118,7 +125,9 @@
   </button>
 </div>
 <div class="theme-image-grid__enlarged-image">
-  <img src=""/>
+  <!-- src and alt are filled in by LightBox; empty alt keeps it out of the
+       accessibility tree while it is an empty placeholder -->
+  <img src="" alt=""/>
 </div>
 
 <div *ngIf="!page">

@@ -16,6 +16,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { PagesService } from './pages/pages.service';
 import { PageListComponent } from './pages/page-list/page-list.component';
 import { MenuService } from './menu/menu.service';
+import { SeoService } from './common/seo.service';
 
 
 @NgModule({
@@ -36,7 +37,7 @@ import { MenuService } from './menu/menu.service';
     Wpng2RoutingModule,
     BrowserAnimationsModule,
   ],
-  providers: [PagesService, MenuService],
+  providers: [PagesService, MenuService, SeoService],
   bootstrap: [AppComponent]
 })
 

@@ -4,6 +4,7 @@ import { MenuService } from './menu/menu.service';
 import { fadeAnimation } from './common/fade.animation';
 import { Menu } from './menu/menu';
 import { Subscription } from 'rxjs';
+import { SeoService } from './common/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +22,7 @@ export class AppComponent {
   constructor(
     private router: Router,
     private menuService: MenuService,
+    private seoService: SeoService,
   ) {
     router.events.filter(e => e instanceof NavigationEnd).subscribe((e: NavigationEnd) => {
       const pathArray = e.urlAfterRedirects.split('/').filter(p => !!p);
@@ -29,6 +31,8 @@ export class AppComponent {
       } else {
         this.pageClasses = 'home';
       }
+      // Canonical first, so it is correct even if the page content never loads.
+      this.seoService.setForUrl(e.urlAfterRedirects);
     });
     menuService.getMenuObservable()
       .subscribe((menu: Menu) => {

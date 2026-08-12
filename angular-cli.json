@@ -11,7 +11,9 @@
         "assets",
         "favicon.png",
         "favicon-16.png",
-        "favicon-96.png"
+        "favicon-96.png",
+        "robots.txt",
+        "sitemap.xml"
       ],
       "index": "index.html",
       "main": "main.ts",

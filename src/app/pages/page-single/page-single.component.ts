@@ -13,7 +13,8 @@ import {
 import { DomSanitizer } from "@angular/platform-browser";
 import { Page } from "../page";
 import { PagesService } from "../pages.service";
-import { ActivatedRoute, Params } from "@angular/router";
+import { ActivatedRoute, Params, Router } from "@angular/router";
+import { SeoService } from "../../common/seo.service";
 import { MenuService } from "../../menu/menu.service";
 import { Menu } from "../../menu/menu";
 import { PackeryComponent } from "../../packery/packery.component";
@@ -60,10 +61,39 @@ export class PageSingleComponent
   constructor(
     private pagesService: PagesService,
     private route: ActivatedRoute,
+    private router: Router,
     private menuService: MenuService,
     private elementRef: ElementRef,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private seoService: SeoService
   ) {}
+
+  /**
+   * Alt text for a gallery image.
+   *
+   * Only image.alt is trusted, because it is the one field a person fills in
+   * deliberately. Title, caption and description are not used: across all 934
+   * images in the library, alt, caption and description are empty without
+   * exception, and every title is a filename in disguise - "DSCF0015-Edit",
+   * "21384248434_54b57a0ca1_o", "arca-7". A filename read aloud by a screen
+   * reader is worse than a plain description of the page.
+   *
+   * So the fallback describes the work rather than the file. Adding real alt
+   * text in WordPress will override it here with no code change.
+   */
+  altFor(image): string {
+    if (!image) {
+      return "";
+    }
+    const authored = (image.alt || "").toString().replace(/\s+/g, " ").trim();
+    if (authored) {
+      return authored;
+    }
+    const pageName = this.page && this.page.title && this.page.title.rendered;
+    return pageName
+      ? `${pageName} — food photography by Krescent Carasso`
+      : "Food photography by Krescent Carasso";
+  }
 
   @HostListener("window:resize", ["$event"]) // for window scroll events
   resize() {
@@ -157,6 +187,7 @@ export class PageSingleComponent
         return;
       }
       this.page = res[0] as Page;
+      this.seoService.setForPage(this.page, this.router.url);
       this.sanitizedContent = this.sanitizer.bypassSecurityTrustHtml(
         this.page.content.rendered
       );

@@ -19,7 +19,9 @@
               "src/assets",
               "src/favicon-16.png",
               "src/favicon.ico",
-              "src/favicon-96.png"
+              "src/favicon-96.png",
+              "src/robots.txt",
+              "src/sitemap.xml"
             ],
             "styles": [
               "src/styles.css"

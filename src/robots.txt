@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# WordPress is legacy infrastructure, not content. Nothing under /wp- should
+# be crawled or indexed; the SPA is fed from static JSON under /static.
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /wp-json/
+Disallow: /wp-sitemap.xml
+Disallow: /static/
+
+# Build artefacts that were never meant to be public.
+Disallow: /*.map$
+
+Sitemap: https://krescentcarasso.com/sitemap.xml
