@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, Title, Meta } from '@angular/platform-browser';
 import { PagesService, WpPage, WpImage } from './pages.service';
 import { ContactFormComponent } from './contact-form';
+import { LightboxComponent } from './lightbox';
 
 const SITE = 'Krescent Carasso Photography';
 const MAX_ROW_HEIGHT = 520;
@@ -10,7 +11,7 @@ const MAX_PER_ROW = 4;
 
 @Component({
   selector: 'app-page',
-  imports: [ContactFormComponent],
+  imports: [ContactFormComponent, LightboxComponent],
   templateUrl: './page.html',
   styleUrl: './page.css',
 })
@@ -22,6 +23,7 @@ export class PageComponent {
   private meta = inject(Meta);
 
   page = signal<WpPage | undefined>(undefined);
+  lightboxIndex = signal<number | null>(null);
 
   private gallery = computed<WpImage[]>(() => this.page()?.acf?.gallery ?? []);
 
@@ -73,6 +75,13 @@ export class PageComponent {
   }
 
   pairs(row: WpImage[]) { return chunk(row, 2); }
+
+  /** Flat order across rows, so next/previous walks the page as displayed. */
+  allImages = computed<WpImage[]>(() => this.rows().flat());
+
+  openLightbox(image: WpImage) {
+    this.lightboxIndex.set(this.allImages().findIndex(i => i.id === image.id));
+  }
 
   /** Widths proportional to aspect ratio give every image in a row equal height. */
   flexFor(image: WpImage) {

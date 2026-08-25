@@ -18,7 +18,7 @@ h1 {
 .row { display: flex; gap: 6px; margin-bottom: 6px; }
 .pair { display: contents; }
 figure { margin: 0; overflow: hidden; }
-figure img { width: 100%; height: auto; display: block; }
+figure img { width: 100%; height: auto; display: block; cursor: pointer; }
 
 /* Pages that sat at two across before four: pairs drop to their own line. */
 @media (max-width: 1279px) {

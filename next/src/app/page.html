@@ -16,7 +16,8 @@
             @for (image of pair; track image.id) {
               <figure [style.flex]="flexFor(image)">
                 <img [src]="image.sizes.large" [width]="image.width" [height]="image.height"
-                     [alt]="alt(image)" loading="lazy" decoding="async">
+                     [alt]="alt(image)" loading="lazy" decoding="async"
+                     (click)="openLightbox(image)">
               </figure>
             }
           </div>
@@ -24,4 +25,8 @@
       </div>
     }
   </article>
+}
+
+@if (lightboxIndex() !== null) {
+  <theme-lightbox [images]="allImages()" [start]="lightboxIndex()!" (closed)="lightboxIndex.set(null)" />
 }
