@@ -39,7 +39,8 @@ export class PageComponent {
   );
 
   constructor() {
-    const slug = this.route.snapshot.paramMap.get('slug')!;
+    const slug =
+      this.route.snapshot.paramMap.get('slug') ?? this.route.snapshot.data['slug'];
     this.pages.getPage(slug).subscribe(page => {
       this.page.set(page);
       if (!page) return;

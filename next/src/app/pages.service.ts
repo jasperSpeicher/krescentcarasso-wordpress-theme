@@ -20,6 +20,10 @@ export class PagesService {
   private http = inject(HttpClient);
   private pages$ = this.http.get<WpPage[]>(SOURCE).pipe(shareReplay(1));
 
+  all(): Observable<WpPage[]> {
+    return this.pages$;
+  }
+
   getPage(slug: string): Observable<WpPage | undefined> {
     return this.pages$.pipe(map(pages => pages.find(p => p.slug === slug)));
   }

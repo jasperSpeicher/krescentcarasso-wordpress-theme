@@ -1,0 +1,22 @@
+<div class="theme-header">
+  <ul class="theme-menu">
+    @for (parent of items$ | async; track parent.object_slug) {
+      <li class="theme-menu__item {{ parent.object_slug }}">
+        <a class="page-link" [routerLink]="path(parent.object_slug)" routerLinkActive="active">
+          {{ parent.title }}
+        </a>
+        @if (parent.children?.length) {
+          <ul>
+            @for (child of parent.children; track child.object_slug) {
+              <li>
+                <a [routerLink]="path(parent.object_slug, child.object_slug)"
+                   routerLinkActive="active">{{ child.title }}</a>
+              </li>
+            }
+          </ul>
+        }
+      </li>
+    }
+  </ul>
+  <h1><a routerLink="/">krescent carasso</a></h1>
+</div>
