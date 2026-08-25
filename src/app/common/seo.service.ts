@@ -41,6 +41,7 @@ export class SeoService {
     if (!page) {
       return;
     }
+    this.setIndexable(true);
     const isHome = HOME_SLUGS.indexOf(page.slug) !== -1;
     const name = this.plainText(page.title && page.title.rendered);
     const description =
@@ -54,6 +55,34 @@ export class SeoService {
     this.meta.updateTag({ property: "og:description", content: description });
     this.meta.updateTag({ property: "og:image", content: this.heroImage(page) });
     this.setForUrl(url);
+  }
+
+  /**
+   * A route matched but no such page exists.
+   *
+   * ":parent/:slug" matches any two-segment URL, so invented addresses like
+   * /items/L792897835 resolve to this component and would otherwise be stamped
+   * with a self-referencing canonical, telling Google the junk page is real.
+   * This domain has spam URLs in the index from an earlier compromise, so that
+   * matters: point them at the homepage and mark them noindex instead.
+   *
+   * A server-side 404 would be stronger; this is what the SPA can do on its own.
+   */
+  setNotFound() {
+    this.setIndexable(false);
+    this.title.setTitle(HOME_TITLE);
+    this.meta.updateTag({ name: "description", content: DEFAULT_DESCRIPTION });
+    const home = CANONICAL_ORIGIN + "/";
+    this.setCanonical(home);
+    this.meta.updateTag({ property: "og:url", content: home });
+  }
+
+  private setIndexable(indexable: boolean) {
+    if (indexable) {
+      this.meta.removeTag("name='robots'");
+    } else {
+      this.meta.updateTag({ name: "robots", content: "noindex, follow" });
+    }
   }
 
   /**

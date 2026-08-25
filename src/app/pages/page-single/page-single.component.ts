@@ -184,6 +184,8 @@ export class PageSingleComponent
   getPage(parentSlug, termSlug?) {
     this.pagesService.getPage(parentSlug).subscribe(async (res) => {
       if (!res[0]) {
+        // No such page: ":parent/:slug" matched a URL that does not exist.
+        this.seoService.setNotFound();
         return;
       }
       this.page = res[0] as Page;
