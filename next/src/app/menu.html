@@ -1,22 +1,35 @@
-<div class="theme-header">
-  <ul class="theme-menu">
-    @for (parent of items$ | async; track parent.object_slug) {
-      <li class="theme-menu__item {{ parent.object_slug }}">
-        <a class="page-link" [routerLink]="path(parent.object_slug)" routerLinkActive="active">
-          {{ parent.title }}
-        </a>
-        @if (parent.children?.length) {
-          <ul>
-            @for (child of parent.children; track child.object_slug) {
-              <li>
-                <a [routerLink]="path(parent.object_slug, child.object_slug)"
-                   routerLinkActive="active">{{ child.title }}</a>
-              </li>
-            }
-          </ul>
-        }
-      </li>
-    }
-  </ul>
+<div class="theme-header" [class.theme-header--show-grid]="gridOpen()">
+  <div class="container-fluid">
+    <ul class="theme-menu theme-menu--show">
+      @for (parent of items(); track parent.object_slug) {
+        <li class="theme-menu__item {{ parent.object_slug }}">
+          <a class="page-link" [routerLink]="path(parent.object_slug)"
+             routerLinkActive="active">{{ parent.title }}</a>
+        </li>
+      }
+    </ul>
+  </div>
+
   <h1><a routerLink="/">krescent carasso</a></h1>
+
+  @for (parent of items(); track parent.object_slug) {
+    @if (parent.children?.length) {
+      <div class="menu-image-grid container-fluid"
+           [class.active]="activeParent() === parent.object_slug">
+        <div class="row">
+          @for (child of parent.children; track child.object_slug) {
+            <div class="menu-image-grid__item"
+                 [class.col-sm-3]="parent.children!.length > 2"
+                 [class.col-xs-6]="true">
+              <a class="menu-image-grid__project-link"
+                 [routerLink]="path(parent.object_slug, child.object_slug)"
+                 [style.backgroundImage]="child.gridImage ? 'url(' + child.gridImage + ')' : null">
+                <div class="menu-image-grid__item-title">{{ child.title }}</div>
+              </a>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
 </div>

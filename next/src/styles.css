@@ -1,12 +1,15 @@
-/* Ported from the existing theme: body face, page rhythm, and the typography
-   that applies to WordPress content injected into the page. */
+/* Global styles ported from the existing theme, plus the handful of grid
+   classes the templates use. Bootstrap itself is not needed for those, but its
+   border-box sizing is, since the column widths assume it. */
+
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
   font-family: "Montserrat", sans-serif;
   margin: 0;
   width: 100%;
-  /* The old theme leaned on the user-agent default; state it so the page does
-     not inherit a dark ground. */
+  /* The old theme relied on the user-agent default; state it explicitly so the
+     page never inherits a dark ground. */
   background: #fff;
   color: #000;
 }
@@ -16,30 +19,25 @@ html {
   overflow-y: scroll;
 }
 
-/* Body copy from WordPress, matching .theme-body-text on the current site. */
-.content {
+.container-fluid {
   position: relative;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 30px 20px 100px;
-  font-size: 1.25rem;
-  font-weight: 300;
-  line-height: 1.5;
+  padding-left: 20px;
+  padding-right: 20px;
 }
 
-/* The client/roles block WordPress emits above each project write-up. */
-.content .theme-meta-text {
-  border-bottom: 1px solid #ccc;
-  padding-bottom: 20px;
-  margin-bottom: 25px;
-  line-height: 1.5;
-  font-size: 1.4rem;
-  font-weight: 200;
+/* Floats with 5px gutters, matching the grid the live theme actually ships. */
+.row { display: block; margin-left: -5px; margin-right: -5px; }
+.row::after { content: ""; display: table; clear: both; }
+
+.col-12, .col-sm-12, .col-xs-6, .col-sm-3 {
+  float: left;
+  padding-left: 5px;
+  padding-right: 5px;
 }
 
-.content a { color: inherit; }
+.col-12, .col-sm-12 { width: 100%; }
+.col-xs-6 { width: 50%; }
 
-@media (max-width: 768px) {
-  .content { font-size: 1rem; padding: 1rem 1rem 2rem; }
-  .content .theme-meta-text { font-size: 1rem; padding-bottom: 15px; }
+@media (min-width: 576px) {
+  .col-sm-3 { width: 25%; }
 }

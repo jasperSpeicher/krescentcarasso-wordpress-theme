@@ -1,34 +1,477 @@
-.page { max-width: 1500px; margin: 0 auto; padding: 0 6px; }
-.hero { width: 100%; height: auto; display: block; }
+/* Ported from page-single.component.css plus the page-specific rules of
+   app.component.css. /deep/ removed; the absolutely positioned image rows
+   are replaced by CSS justification. */
 
-/* The page title sat over the hero on the current site. */
-h1 {
+
+.theme-hero--cropped {
+  position: relative;
+  padding-top: 100vh;
+  background-size: cover;
+  background-position-x: center;
+  background-position-y: center;
+}
+.theme-hero h2 {
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
   margin: 0;
-  padding: 0 10px;
   font-size: 4rem;
+  text-align: center;
   font-weight: 100;
+  color: #fff;
+  opacity: 1;
+  transition: opacity 2s ease;
+  padding: 0 10px;
+}
+.theme-hero--cropped .theme-hero__image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 60px;
+  background-size: cover;
+  background-position-x: center;
+  background-position-y: center;
+  background-color: #777;
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+.theme-hero--cropped .theme-hero__image--loaded {
+  opacity: 1;
+}
+.theme-hero .theme-hero__image::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  transition: background-color 0s;
+}
+.theme-hero--fade-in .theme-hero__image::before {
+  background: rgba(0, 0, 0, 0);
+  transition: background-color 2s ease;
+}
+.theme-hero--fade-in h2 {
+  opacity: 0;
+}
+.theme-hero--natural {
+  position: relative;
+  display: none;
+}
+.theme-hero__image--alt {
+  display: none;
+}
+
+.theme-page-body {
+  max-width: 1600px;
+  padding: 0;
+}
+.image-grids {
+  padding: 0;
+}
+.image-grids__flat-list {
+  display: none;
+}
+
+.theme-meta-text {
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+  line-height: 1.5;
+  font-size: 1.4rem;
+  font-weight: 200;
+}
+
+.theme-meta-text span {
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  margin-right: 8px;
+}
+
+.theme-body-text {
+  position: relative;
+  padding-top: 30px;
+  padding-bottom: 100px;
+  font-size: 1.25rem;
+  font-weight: 300;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.theme-body-text .content {
+  position: relative;
+}
+
+.theme-body-text .content p a {
+  color: #000;
+}
+.theme-body-text .content ul {
+  text-align: center;
+  list-style-type: none;
+  padding: 0;
+}
+
+.theme-collection img {
+  width: 100%;
+  height: auto;
+}
+
+.theme-collection__one-image div,
+.theme-collection__two-images div {
+  padding-bottom: 10px;
+}
+
+.image-rows__row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  box-sizing: border-box;
+}
+
+.image-rows__pair { display: contents; }
+
+.image-rows__image { display: block; margin: 0; overflow: hidden; }
+.image-rows__image img { cursor: pointer; }
+
+/* Pages that sat at two across before four keep their pairs together. */
+.page--pairs .image-rows__row { display: block; }
+.page--pairs .image-rows__pair { display: flex; gap: 6px; margin-bottom: 6px; }
+
+@media (min-width: 1280px) {
+  .page--pairs .image-rows__row { display: flex; }
+  .page--pairs .image-rows__pair { display: contents; }
+}
+
+img {
+  display: block;
+  width: 100%;
+}
+
+.back-to-top {
+  font: inherit;
+  font-size: 1rem;
+  margin: 100px auto;
+  border: none !important;
+  padding: 0 !important;
+  width: auto;
+  overflow: visible;
+  text-align: inherit;
+  display: block;
+
+  background: transparent;
+
+  /* inherit font & color from ancestor */
+  color: inherit;
+
+  /* Normalize `line-height`. Cannot be changed from `normal` in Firefox 4+. */
+  line-height: normal;
+
+  /* Corrects font smoothing for webkit */
+  -webkit-font-smoothing: inherit;
+  -moz-osx-font-smoothing: inherit;
+
+  /* Corrects inability to style clickable `input` types in iOS */
+  -webkit-appearance: none;
+}
+
+.back-to-top:hover {
+  border-bottom: 1px solid #000 !important;
+}
+
+.packery-container {
+  opacity: 0;
+  transition: 800ms;
+}
+
+.packery-container--fade-in {
+  opacity: 1;
+}
+
+.theme-body-text__contact-form-error-message {
+  margin: 0 auto;
+  font-weight: 600;
+  margin-bottom: 3rem;
+}
+
+.theme-collection {
+  pointer-events: none;
+}
+
+input.wpcf7-submit {
+  background-color: #000;
+  color: #fff;
+  border: none;
+  padding: 0.5em 1em;
+}
+
+@media (max-width: 1064px) {
+  .theme-body-text {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .theme-hero--cropped {
+    display: none;
+  }
+  .theme-hero--natural {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .theme-collection {
+    padding-right: 10px;
+    padding-left: 10px;
+    pointer-events: auto;
+  }
+  .theme-body-text {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  /* so images are not under fixed header */
+  .theme-page .image-grids {
+    padding-top: 9.25rem;
+    padding-left: 5px;
+    padding-right: 6px;
+  }
+  .theme-hero h2 {
+    font-size: 1.75rem;
+  }
+  .theme-body-text {
+    font-size: 1rem;
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+  }
+  .theme-meta-text {
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+    font-size: 1rem;
+    font-weight: 200;
+  }
+  .theme-meta-text span {
+    font-size: 0.9rem;
+  }
+  .image-grids__flat-list {
+    display: block;
+  }
+  .image-grids__flat-list > div {
+    padding-bottom: 6px;
+  }
+  .image-grids__flat-list.row {
+    padding: 0 6px;
+  }
+  .image-grids .image-rows,
+  .image-grids .packery-container {
+    display: none;
+  }
+  .theme-collection__two-images.row .col-xs-6,
+  .theme-collection__one-image.row .col-sm-12 {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+  .theme-collection__one-image div,
+  .theme-collection__two-images div {
+    padding-bottom: 6px;
+  }
+}
+
+@media(min-width: 1920px){
+  .theme-page-body {
+    width: 83%;
+    max-width: none;
+  }  
+  .theme-collection__lightbox-area {
+    max-width: 2400px;
+    margin: 0 auto;
+  }
+}
+
+.theme-body-text__background {
+  display: none;
+}
+
+
+.explore.all .theme-image-grid__image {
+  opacity: 0.4;
+}
+
+.explore.all .theme-image-grid__image:hover {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.explore .theme-image-grid__image {
+  opacity: 0.4;
+}
+
+.explore .theme-image-grid__image:hover {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.explore .theme-image-grid__image.theme-image-grid__image--active {
+  opacity: 1;
+}
+
+.contact .theme-hero,
+.clients .theme-hero {
+  display: none;
+}
+
+.contact .theme-body-text {
+  position: relative;
+  padding: 3rem 2rem;
+  font-weight: 300;
+  max-width: 1600px;
+}
+
+.about .theme-body-text .content,
+.contact .theme-body-text .content {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.about .theme-page-body {
+  max-width: 1000px;
+}
+
+.about .theme-body-text .content p {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+/* .about .theme-body-text .content p a {
+  text-decoration: underline;
+}
+
+*/
+a[href="http://krescentcarasso.com/contact/"],
+a[href="https://krescentcarasso.com/contact/"]
+{
+  display: block;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  border: 1px solid #000;
+  text-decoration: none !important;
+  width: fit-content;
+}
+
+.about .theme-body-text .content div.col-60 {
+  float: left;
+  width: 60%;
+  padding: 0 1rem 0 0;
+}
+
+.about .theme-body-text .content div.col-60 {
+  display: block !important;
+}
+
+.about .theme-body-text .content div.col-60 img {
+  width: 100%;
+  height: auto;
+}
+
+.about .theme-body-text .content div.col-40 {
+  float: left;
+  width: 40%;
+  padding: 0 0 0 1rem;
+}
+
+.about .theme-body-text .content div.col-40 p {
+  margin-top: 0;
+}
+
+.about .theme-hero--cropped {
+  display: none;
+}
+
+.about .theme-hero--natural .theme-hero__image {
+  display: none;
+}
+
+.about .theme-hero__image::before {
+  display: none !important;
+}
+
+.about .theme-hero h2 {
+  display: none !important;
+}
+
+.about .theme-hero--natural {
+  /* padding-left: 2rem; */
+  display: block;
+  /* width: 40%;
+  float: left; */
+}
+
+.theme-body-text .has-text-align-center {
   text-align: center;
 }
 
-@media (max-width: 768px) {
-  h1 { font-size: 1.75rem; }
+.theme-body-text .link-large {
+  font-size: 1.5rem;
 }
 
-/* Rows are fixed in the markup; the browser justifies each one. */
-.row { display: flex; gap: 6px; margin-bottom: 6px; }
-.pair { display: contents; }
-figure { margin: 0; overflow: hidden; }
-figure img { width: 100%; height: auto; display: block; cursor: pointer; }
-
-/* Pages that sat at two across before four: pairs drop to their own line. */
-@media (max-width: 1279px) {
-  .page--pairs .row { display: block; }
-  .page--pairs .pair { display: flex; gap: 6px; margin-bottom: 6px; }
+.theme-body-text h2 {
+  font-size: 1.5rem;
 }
 
-/* Below 768 the old site hid the grid and stacked the images full width. */
-@media (max-width: 768px) {
-  .row, .page--pairs .row, .pair, .page--pairs .pair { display: block; }
-  figure { margin-bottom: 6px; }
-  figure img { width: 100%; }
+.theme-body-text .content h3 {
+  margin-top: 50px;
+}
+
+.theme-body-text .content h3:nth-of-type(1) {
+  margin-top: 0;
+}
+
+.contact .theme-body-text .content,
+.contact .theme-body-text .content input,
+.contact .theme-body-text .content textarea {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  resize: none;
+}
+
+.contact .theme-body-text .content input[type="submit"] {
+  background: black;
+  color: white;
+  font-weight: bold;
+  padding: 5px 20px;
+  -webkit-appearance: none;
+  outline: none;
+  border: none;
+  float: right;
+  width: auto;
+}
+
+.contact form {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.contact .contact-form-visible form {
+  opacity: 1;
+}
+
+@media (max-width: 950px) {
+  .about .theme-body-text .content div.col-60,
+  .about .theme-body-text .content div.col-40 {
+    width: 100%;
+    float: none;
+    padding: 0;
+  }
+  .about .theme-body-text .content p,
+  .about .theme-body-text .content div.col-40 p {
+    margin-top: 1.5rem;
+  }
 }

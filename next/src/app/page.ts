@@ -25,7 +25,7 @@ export class PageComponent {
   page = signal<WpPage | undefined>(undefined);
   lightboxIndex = signal<number | null>(null);
 
-  private gallery = computed<WpImage[]>(() => this.page()?.acf?.gallery ?? []);
+  gallery = computed<WpImage[]>(() => this.page()?.acf?.gallery ?? []);
 
   /** Rows exactly as composed: galleries in fours, collections as authored. */
   rows = computed<WpImage[][]>(() => {
@@ -52,6 +52,9 @@ export class PageComponent {
     const g = this.gallery();
     return g.length > 0 && chooseN(g, 1024) === 2 && chooseN(g, 1440) === MAX_PER_ROW;
   });
+
+  /** Gallery pages show only the grid; project pages show hero, text, collection. */
+  isGallery = computed(() => this.gallery().length > 0);
 
   hasContactForm = computed(() => (this.page()?.content.rendered ?? '').includes('wpcf7'));
 

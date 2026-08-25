@@ -1,0 +1,6 @@
+.app { padding-top: 9.25rem; }
+.app main { transition: opacity 400ms ease; }
+
+@media (max-width: 768px) {
+  .app { padding-top: 0; }
+}
