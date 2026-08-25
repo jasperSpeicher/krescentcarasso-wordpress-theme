@@ -5,10 +5,19 @@ h1 { font-weight: 200; text-transform: lowercase; }
 
 /* Rows are fixed in the markup; the browser justifies each one. */
 .row { display: flex; gap: 6px; margin-bottom: 6px; }
-.row figure { margin: 0; overflow: hidden; }
-.row img { width: 100%; height: auto; display: block; }
+.pair { display: contents; }
+figure { margin: 0; overflow: hidden; }
+figure img { width: 100%; height: auto; display: block; }
 
+/* Pages that sat at two across before four: pairs drop to their own line. */
+@media (max-width: 1279px) {
+  .page--pairs .row { display: block; }
+  .page--pairs .pair { display: flex; gap: 6px; margin-bottom: 6px; }
+}
+
+/* Below 768 the old site hid the grid and stacked the images full width. */
 @media (max-width: 768px) {
-  .row { display: block; }
-  .row figure { margin-bottom: 6px; }
+  .row, .page--pairs .row, .pair, .page--pairs .pair { display: block; }
+  figure { margin-bottom: 6px; }
+  figure img { width: 100%; }
 }

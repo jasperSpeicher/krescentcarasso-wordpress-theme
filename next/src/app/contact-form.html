@@ -1,0 +1,12 @@
+@if (sent()) {
+  <p class="contact-form__result">{{ message() }}</p>
+} @else {
+  <form class="contact-form" (ngSubmit)="submit()" #f="ngForm">
+    <label>Name<input name="your-name" [(ngModel)]="model['your-name']" required></label>
+    <label>Email<input name="your-email" type="email" [(ngModel)]="model['your-email']" required></label>
+    <label>Subject<input name="your-subject" [(ngModel)]="model['your-subject']"></label>
+    <label>Message<textarea name="your-message" rows="6" [(ngModel)]="model['your-message']" required></textarea></label>
+    <button type="submit" [disabled]="f.invalid || sending()">{{ sending() ? 'Sending…' : 'Send' }}</button>
+    @if (message()) { <p class="contact-form__result">{{ message() }}</p> }
+  </form>
+}

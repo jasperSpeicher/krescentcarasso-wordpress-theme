@@ -1,5 +1,5 @@
 @if (page(); as p) {
-  <article class="page">
+  <article class="page" [class.page--pairs]="usesPairs()">
     @if (p.acf?.hero_image; as hero) {
       <img class="hero" [src]="hero.sizes.large" [width]="hero.width" [height]="hero.height"
            [alt]="alt(hero)" fetchpriority="high">
@@ -7,13 +7,19 @@
     <h1>{{ p.title.rendered }}</h1>
     <div class="content" [innerHTML]="content()"></div>
 
+    @if (hasContactForm()) { <theme-contact-form /> }
+
     @for (row of rows(); track $index) {
-      <div class="row">
-        @for (image of row; track image.id) {
-          <figure [style.flex]="ratio(image) + ' 1 0'">
-            <img [src]="image.sizes.large" [width]="image.width" [height]="image.height"
-                 [alt]="alt(image)" loading="lazy" decoding="async">
-          </figure>
+      <div class="row" [class.row--partial]="$last && lastRowPartial()">
+        @for (pair of pairs(row); track $index) {
+          <div class="pair">
+            @for (image of pair; track image.id) {
+              <figure [style.flex]="flexFor(image)">
+                <img [src]="image.sizes.large" [width]="image.width" [height]="image.height"
+                     [alt]="alt(image)" loading="lazy" decoding="async">
+              </figure>
+            }
+          </div>
         }
       </div>
     }

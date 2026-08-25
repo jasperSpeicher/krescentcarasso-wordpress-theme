@@ -1,0 +1,11 @@
+.contact-form { display: flex; flex-direction: column; gap: .75rem; max-width: 40rem; }
+.contact-form label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
+.contact-form input, .contact-form textarea {
+  font: inherit; padding: .5rem; border: 1px solid #ccc; background: transparent; color: inherit;
+}
+.contact-form button {
+  font: inherit; padding: .5rem 1.5rem; align-self: flex-start; cursor: pointer;
+  border: 1px solid currentColor; background: transparent; color: inherit; text-transform: lowercase;
+}
+.contact-form button[disabled] { opacity: .5; cursor: default; }
+.contact-form__result { font-size: .9rem; }
