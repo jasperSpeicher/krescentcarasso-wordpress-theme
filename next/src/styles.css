@@ -1,1 +1,45 @@
-/* You can add global styles to this file, and also import other style files */
+/* Ported from the existing theme: body face, page rhythm, and the typography
+   that applies to WordPress content injected into the page. */
+
+body {
+  font-family: "Montserrat", sans-serif;
+  margin: 0;
+  width: 100%;
+  /* The old theme leaned on the user-agent default; state it so the page does
+     not inherit a dark ground. */
+  background: #fff;
+  color: #000;
+}
+
+html {
+  font-size: 16px;
+  overflow-y: scroll;
+}
+
+/* Body copy from WordPress, matching .theme-body-text on the current site. */
+.content {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 30px 20px 100px;
+  font-size: 1.25rem;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* The client/roles block WordPress emits above each project write-up. */
+.content .theme-meta-text {
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+  line-height: 1.5;
+  font-size: 1.4rem;
+  font-weight: 200;
+}
+
+.content a { color: inherit; }
+
+@media (max-width: 768px) {
+  .content { font-size: 1rem; padding: 1rem 1rem 2rem; }
+  .content .theme-meta-text { font-size: 1rem; padding-bottom: 15px; }
+}

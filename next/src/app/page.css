@@ -1,7 +1,18 @@
 .page { max-width: 1500px; margin: 0 auto; padding: 0 6px; }
 .hero { width: 100%; height: auto; display: block; }
-h1 { font-weight: 200; text-transform: lowercase; }
-.content { max-width: 66ch; }
+
+/* The page title sat over the hero on the current site. */
+h1 {
+  margin: 0;
+  padding: 0 10px;
+  font-size: 4rem;
+  font-weight: 100;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 1.75rem; }
+}
 
 /* Rows are fixed in the markup; the browser justifies each one. */
 .row { display: flex; gap: 6px; margin-bottom: 6px; }
