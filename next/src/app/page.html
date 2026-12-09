@@ -1,5 +1,5 @@
 @if (page(); as p) {
-  <div class="theme-page" [class.page--pairs]="usesPairs()">
+  <div class="theme-page" [class.page--pairs]="p.pairs">
 
     <!-- gallery pages show the grid and nothing else, as on the old site -->
     @if (isGallery()) {
@@ -9,9 +9,9 @@
             <div class="image-rows__row" [class.image-rows__row--partial]="$last && lastRowPartial()">
               @for (pair of pairs(row); track $index) {
                 <div class="image-rows__pair">
-                  @for (image of pair; track image.id) {
+                  @for (image of pair; track $index) {
                     <figure class="image-rows__image" [style.flex]="flexFor(image)">
-                      <img [src]="image.sizes.large" [width]="image.width" [height]="image.height"
+                      <img [src]="image.large" [width]="image.width" [height]="image.height"
                            [alt]="alt(image)" loading="lazy" decoding="async"
                            (click)="openLightbox(image)">
                     </figure>
@@ -23,9 +23,9 @@
         </div>
       </div>
       <div class="image-grids__flat-list">
-        @for (image of allImages(); track image.id) {
+        @for (image of allImages(); track $index) {
           <div>
-            <img [src]="image.sizes.large" [width]="image.width" [height]="image.height"
+            <img [src]="image.large" [width]="image.width" [height]="image.height"
                  [alt]="alt(image)" loading="lazy" decoding="async"
                  (click)="openLightbox(image)">
           </div>
@@ -35,26 +35,26 @@
       <div class="theme-page-body container-fluid">
 
         <div class="theme-hero theme-hero--cropped theme-hero--fade-in">
-          @if (p.acf?.hero_image; as hero) {
+          @if (p.hero; as hero) {
             <div class="theme-hero__image theme-hero__image--loaded"
-                 [style.backgroundImage]="'url(' + hero.sizes.large + ')'"></div>
+                 [style.backgroundImage]="'url(' + hero.large + ')'"></div>
           }
-          <h2>{{ p.title.rendered }}</h2>
+          <h2>{{ p.title }}</h2>
         </div>
 
         <div class="theme-hero theme-hero--natural">
           <div class="theme-hero__image">
-            @if (p.acf?.hero_image; as hero) {
-              <img [src]="hero.sizes.large" [width]="hero.width" [height]="hero.height"
+            @if (p.hero; as hero) {
+              <img [src]="hero.large" [width]="hero.width" [height]="hero.height"
                    [alt]="alt(hero)" fetchpriority="high">
             }
           </div>
-          <h2>{{ p.title.rendered }}</h2>
+          <h2>{{ p.title }}</h2>
         </div>
 
-        <div class="theme-body-text" [class.contact-form-visible]="hasContactForm()">
-          <div class="content" [innerHTML]="content()"></div>
-          @if (hasContactForm()) { <theme-contact-form /> }
+        <div class="theme-body-text" [class.contact-form-visible]="p.contact_form">
+          <div class="content" [innerHTML]="body()"></div>
+          @if (p.contact_form) { <theme-contact-form /> }
         </div>
 
         <div class="theme-collection__lightbox-area">
@@ -63,16 +63,16 @@
               @if (row.length === 1) {
                 <div class="theme-collection__one-image row">
                   <div class="col-sm-12">
-                    <img [src]="row[0].sizes.large" [width]="row[0].width" [height]="row[0].height"
+                    <img [src]="row[0].large" [width]="row[0].width" [height]="row[0].height"
                          [alt]="alt(row[0])" loading="lazy" decoding="async"
                          (click)="openLightbox(row[0])">
                   </div>
                 </div>
               } @else {
                 <div class="theme-collection__two-images row">
-                  @for (image of row; track image.id) {
+                  @for (image of row; track $index) {
                     <div class="col-xs-6">
-                      <img [src]="image.sizes.large" [width]="image.width" [height]="image.height"
+                      <img [src]="image.large" [width]="image.width" [height]="image.height"
                            [alt]="alt(image)" loading="lazy" decoding="async"
                            (click)="openLightbox(image)">
                     </div>

@@ -1,5 +1,5 @@
 import { Component, HostListener, computed, input, linkedSignal, output } from '@angular/core';
-import { WpImage } from './pages.service';
+import { Img } from './content';
 
 @Component({
   selector: 'theme-lightbox',
@@ -7,7 +7,7 @@ import { WpImage } from './pages.service';
   styleUrl: './lightbox.css',
 })
 export class LightboxComponent {
-  images = input.required<WpImage[]>();
+  images = input.required<Img[]>();
   start = input(0);
   closed = output<void>();
 

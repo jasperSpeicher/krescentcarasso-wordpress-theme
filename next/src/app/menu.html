@@ -1,9 +1,9 @@
 <div class="theme-header" [class.theme-header--show-grid]="gridOpen()">
   <div class="container-fluid">
     <ul class="theme-menu theme-menu--show">
-      @for (parent of items(); track parent.object_slug) {
-        <li class="theme-menu__item {{ parent.object_slug }}">
-          <a class="page-link" [routerLink]="path(parent.object_slug)"
+      @for (parent of items; track parent.slug) {
+        <li class="theme-menu__item {{ parent.slug }}">
+          <a class="page-link" [routerLink]="parent.path"
              routerLinkActive="active">{{ parent.title }}</a>
         </li>
       }
@@ -12,17 +12,17 @@
 
   <h1><a routerLink="/">krescent carasso</a></h1>
 
-  @for (parent of items(); track parent.object_slug) {
+  @for (parent of items; track parent.slug) {
     @if (parent.children?.length) {
       <div class="menu-image-grid container-fluid"
-           [class.active]="activeParent() === parent.object_slug">
+           [class.active]="activeParent() === parent.slug">
         <div class="row">
-          @for (child of parent.children; track child.object_slug) {
+          @for (child of parent.children; track child.path) {
             <div class="menu-image-grid__item"
                  [class.col-sm-3]="parent.children!.length > 2"
                  [class.col-xs-6]="true">
               <a class="menu-image-grid__project-link"
-                 [routerLink]="path(parent.object_slug, child.object_slug)"
+                 [routerLink]="child.path"
                  [style.backgroundImage]="child.gridImage ? 'url(' + child.gridImage + ')' : null">
                 <div class="menu-image-grid__item-title">{{ child.title }}</div>
               </a>

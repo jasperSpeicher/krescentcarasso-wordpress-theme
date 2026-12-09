@@ -1,0 +1,33 @@
+- title: Projects
+  path: /projects
+  children:
+    - title: Penny Roma and Flour + Water Pasta Shop
+      page: penny-roma-flour-and-water-pasta-shop
+    - title: Pellegrini Wine Company
+      page: pellegrini-wine-company
+    - title: Dancing Yak
+      page: dancing-yak
+    - title: Arca
+      page: arca
+    - title: Flour + Water
+      page: flour-water
+    - title: Zagat and The Infatuation
+      page: infatuation
+    - title: Sorrel
+      page: sorrel-2
+    - title: Daniel Karvasales
+      page: daniel-karvasales
+    - title: The Pawn Shop
+      page: the-pawn-shop
+    - title: West Coast Wine
+      page: west-coast-wine
+    - title: Slice House
+      page: slice-house
+    - title: Ovo
+      page: ovo
+- title: Eat + Drink
+  path: /eat-drink
+- title: Places
+  path: /spaces
+- title: Contact
+  path: /about
