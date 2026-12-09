@@ -10,7 +10,7 @@
     "serve:ssr:next": "node dist/next/server/server.mjs",
     "prebuild": "node scripts/build-content.mjs",
     "prestart": "node scripts/build-content.mjs",
-    "postbuild": "cp dist/next/browser/404/index.html dist/next/browser/404.html"
+    "postbuild": "node scripts/after-build.mjs"
   },
   "prettier": {
     "printWidth": 100,
