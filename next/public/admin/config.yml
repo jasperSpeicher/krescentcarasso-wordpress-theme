@@ -10,7 +10,7 @@ backend:
   # Krescent signs in with a username and password through Sveltia CMS
   # Additions, a small Worker on our Cloudflare account. No GitHub account needed.
   auth_type: additions
-  base_url: https://ADDITIONS-WORKER-URL # TODO: the Worker's URL once deployed
+  base_url: https://sveltia-cms-additions.atlas-oe-decap-oauth.workers.dev
 
 # Every save goes to a branch of its own and Cloudflare Pages builds a preview
 # of it. Nothing is live until she clicks Publish.
