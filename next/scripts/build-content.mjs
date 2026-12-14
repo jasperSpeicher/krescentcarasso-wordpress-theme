@@ -6,25 +6,48 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { imageSize } from 'image-size';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://krescentcarasso.com';
 
 // Photos are still served from WordPress until they move to R2. WordPress made
 // its own resized copies with names we can't derive, so they come from a lookup
-// recorded at export time.
+// recorded at export time. An image picked in the CMS is a full URL instead.
 const UPLOADS = 'https://krescentcarasso.com/wp-content/uploads/';
 const sizes = JSON.parse(fs.readFileSync(path.join(root, 'migration/wordpress-image-sizes.json'), 'utf8'));
 
+// The gallery layout needs every photo's width and height. They're looked up
+// here rather than typed into the content files, so replacing a photo in the
+// CMS can never leave a stale size behind. A photo not seen before is measured
+// once and remembered.
+const dimensionsFile = path.join(root, 'scripts/image-dimensions.json');
+const dimensions = JSON.parse(fs.readFileSync(dimensionsFile, 'utf8'));
+const urlFor = src => (/^https?:\/\//.test(src) ? src : UPLOADS + src);
+
+async function measure(src) {
+  for (const range of ['bytes=0-262143', null]) {
+    const res = await fetch(urlFor(src), range ? { headers: { Range: range } } : {});
+    if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
+    try {
+      const { width, height } = imageSize(new Uint8Array(await res.arrayBuffer()));
+      return [width, height];
+    } catch (e) {
+      if (!range) throw new Error(`${src}: can't read image size (${e.message})`);
+    }
+  }
+}
+
 function image(i) {
-  if (!i) return undefined;
+  if (!i?.src) return undefined;
   const s = sizes[i.src] ?? {};
+  const [width, height] = dimensions[i.src];
   return {
-    url: UPLOADS + i.src,
-    large: UPLOADS + (s.large ?? i.src),
-    medium: UPLOADS + (s.medium_large ?? i.src),
-    width: i.width,
-    height: i.height,
+    url: urlFor(i.src),
+    large: urlFor(s.large ?? i.src),
+    medium: urlFor(s.medium_large ?? i.src),
+    width,
+    height,
     alt: i.alt ?? '',
   };
 }
@@ -42,11 +65,22 @@ function pathFor(slug, kind) {
   return `/${slug}`;
 }
 
-const pages = {};
 const dir = path.join(root, 'content/pages');
-for (const name of fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort()) {
-  const slug = name.replace(/\.md$/, '');
-  const { fm, body } = readPage(path.join(dir, name));
+const files = fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort()
+  .map(name => ({ slug: name.replace(/\.md$/, ''), ...readPage(path.join(dir, name)) }));
+
+const srcs = files.flatMap(({ fm }) =>
+  [fm.hero, fm.grid_image, ...(fm.gallery ?? []).flat(), ...(fm.collection ?? []).flat()])
+  .map(i => i?.src).filter(Boolean);
+const unknown = [...new Set(srcs)].filter(src => !dimensions[src]);
+for (const src of unknown) dimensions[src] = await measure(src);
+if (unknown.length) {
+  fs.writeFileSync(dimensionsFile, JSON.stringify(Object.fromEntries(Object.entries(dimensions).sort()), null, 0).replace(/\],"/g, '],\n"'));
+  console.log(`measured ${unknown.length} new image(s)`);
+}
+
+const pages = {};
+for (const { slug, fm, body } of files) {
   pages[slug] = {
     slug,
     kind: fm.kind,
@@ -83,6 +117,6 @@ fs.writeFileSync(path.join(root, 'public/sitemap.xml'),
   urls.map(u => `  <url><loc>${ORIGIN}${u}</loc></url>`).join('\n') +
   '\n</urlset>\n');
 fs.writeFileSync(path.join(root, 'public/robots.txt'),
-  `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+  `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 
 console.log(`content: ${Object.keys(pages).length} pages, ${menu.length} menu items, ${urls.length} sitemap urls`);

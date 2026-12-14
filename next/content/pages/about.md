@@ -3,12 +3,8 @@ title: Contact
 kind: page
 hero:
   src: 2020/07/DSCF8231-Edit-2-scaled.jpg
-  width: 1414
-  height: 2560
 grid_image:
   src: 2020/02/DSCF3645-Edit1.jpg
-  width: 2000
-  height: 1387
 contact_form: true
 ---
 <div>

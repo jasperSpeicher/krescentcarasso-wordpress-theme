@@ -3,82 +3,32 @@ title: West Coast Wine
 kind: project
 hero:
   src: 2019/03/wcw-3.jpg
-  width: 3000
-  height: 2000
 grid_image:
   src: 2019/03/DSCF1819-Edit-Edit-Edit-Edit-Edit.jpg
-  width: 3000
-  height: 2000
 collection:
   - - src: 2019/03/DSCF1819-Edit-Edit-Edit-Edit-Edit.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF1839.jpg
-      width: 3000
-      height: 2000
     - src: 2019/03/wcw-18.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF1849-Edit.jpg
-      width: 1333
-      height: 2000
     - src: 2019/03/DSCF1594.jpg
-      width: 1333
-      height: 2000
   - - src: 2019/03/DSCF1580.jpg
-      width: 1333
-      height: 2000
     - src: 2019/03/DSCF1978.jpg
-      width: 1333
-      height: 2000
   - - src: 2019/03/wcw-10.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF1520.jpg
-      width: 1333
-      height: 2000
     - src: 2019/03/DSCF2024.jpg
-      width: 1333
-      height: 2000
   - - src: 2019/03/DSCF4962-Edit-2.jpg
-      width: 3000
-      height: 2000
     - src: 2019/03/DSCF5106-2.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF0338-Edit.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF1956.jpg
-      width: 3000
-      height: 2000
     - src: 2019/03/wcw-23.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF4932-Edit-2.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF1991.jpg
-      width: 3000
-      height: 2000
     - src: 2019/03/DSCF1740-Edit.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/wcw-25.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF5132-2.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF7971.jpg
-      width: 3000
-      height: 2000
   - - src: 2019/03/DSCF7117.jpg
-      width: 3000
-      height: 2000
     - src: 2019/03/DSCF7256-Edit.jpg
-      width: 3000
-      height: 2000
 ---
 <div class="theme-meta-text">Client: West Coast Wine<br />
 Roles: Photography, Styling</div>

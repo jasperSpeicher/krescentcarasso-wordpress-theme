@@ -1,0 +1,130 @@
+# Sveltia CMS: the browser editor at /admin. It edits the files in next/content
+# and commits them to GitHub; Cloudflare Pages rebuilds the site from there.
+# Docs: https://sveltiacms.app/docs
+
+backend:
+  name: github
+  repo: jasperSpeicher/krescentcarasso-wordpress-theme
+  # The branch Cloudflare Pages publishes. Switch to master at cutover.
+  branch: static-site
+  # Krescent signs in with a username and password through Sveltia CMS
+  # Additions, a small Worker on our Cloudflare account. No GitHub account needed.
+  auth_type: additions
+  base_url: https://ADDITIONS-WORKER-URL # TODO: the Worker's URL once deployed
+
+# Every save goes to a branch of its own and Cloudflare Pages builds a preview
+# of it. Nothing is live until she clicks Publish.
+publish_mode: preview
+
+site_url: https://krescentcarasso.com
+display_url: https://krescentcarasso.com
+
+# Photos live in Cloudflare R2, not in git. The CMS uploads straight to the
+# bucket; the secret key is entered once in the Additions admin page, never here.
+media_folder: next/public/media
+public_folder: /media
+media_libraries:
+  cloudflare_r2:
+    label: Photos
+    access_key_id: R2-ACCESS-KEY-ID # TODO: from the bucket's R2 API token
+    bucket: krescentcarasso-images
+    account_id: 496543bb6be22fd364da7375cbfab2ac
+    public_url: https://images.krescentcarasso.com
+
+collections:
+  - name: pages
+    label: Pages
+    label_singular: Page
+    folder: next/content/pages
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{fields.title}}'
+    summary: '{{title}}'
+    sortable_fields: [title, kind]
+    view_groups: [{ label: Type, field: kind }]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: kind
+        label: Type
+        widget: select
+        options:
+          - { label: Project, value: project }
+          - { label: Page, value: page }
+          - { label: Home, value: home }
+        default: project
+      - name: hero
+        label: Banner photo
+        hint: The large photo across the top of the page.
+        widget: object
+        required: false
+        fields: &photo
+          - { name: src, label: Photo, widget: image, media_libraries: { default: false } }
+          - { name: alt, label: Description (for screen readers and search), widget: string, required: false }
+      - name: grid_image
+        label: Menu thumbnail
+        hint: The photo shown for this project in the Projects menu.
+        widget: object
+        required: false
+        fields: *photo
+      - name: collection
+        label: Photo rows
+        hint: Each row is shown side by side, in this order. Drag to reorder rows or the photos in them.
+        widget: list
+        required: false
+        summary: 'Row of photos'
+        field:
+          name: row
+          label: Row
+          widget: list
+          summary: '{{fields.src | split("/") | last}}'
+          fields: *photo
+      - name: gallery
+        label: Gallery rows (home and landing pages)
+        widget: list
+        required: false
+        summary: 'Row of photos'
+        field:
+          name: row
+          label: Row
+          widget: list
+          summary: '{{fields.src | split("/") | last}}'
+          fields: *photo
+      - { name: pairs, label: Show rows as pairs on wide screens, widget: boolean, required: false }
+      - { name: contact_form, label: Show the contact form, widget: boolean, required: false }
+      - name: body
+        label: Text
+        widget: richtext
+        format: html
+        required: false
+
+  - name: settings
+    label: Menu
+    files:
+      - name: menu
+        label: Menu
+        file: next/content/menu.yml
+        format: yaml
+        fields:
+          - name: items
+            label: Menu items
+            widget: list
+            root: true
+            summary: '{{title}}'
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: path, label: Link, widget: string, hint: 'For example /eat-drink' }
+              - name: children
+                label: Projects under this item
+                widget: list
+                required: false
+                summary: '{{title}}'
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - name: page
+                    label: Page
+                    widget: relation
+                    collection: pages
+                    value_field: '{{slug}}'
+                    search_fields: [title]
+                    display_fields: [title]

@@ -1,0 +1,13 @@
+// The contact form's handler: a Cloudflare Worker that emails each message to
+// Krescent, replacing Contact Form 7 on WordPress. Deploy with `npx wrangler deploy`
+// from this folder.
+{
+  "name": "krescentcarasso-contact",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Cloudflare Email Service. Sending only works once krescentcarasso.com's DNS
+  // is on Cloudflare and the domain is onboarded under Email Service > Email
+  // Sending. The binding can only ever send to her studio address.
+  "send_email": [{ "name": "EMAIL", "destination_address": "studio@krescentcarasso.com" }]
+}
