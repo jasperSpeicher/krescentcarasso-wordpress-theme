@@ -72,10 +72,12 @@ collections:
         hint: Each row is shown side by side, in this order. Drag to reorder rows or the photos in them.
         widget: list
         required: false
+        label_singular: Row
         summary: 'Row of photos'
         field:
           name: row
-          label: Row
+          label: Photos in this row
+          label_singular: Photo
           widget: list
           summary: '{{fields.src | split("/") | last}}'
           fields: *photo
@@ -83,10 +85,12 @@ collections:
         label: Gallery rows (home and landing pages)
         widget: list
         required: false
+        label_singular: Row
         summary: 'Row of photos'
         field:
           name: row
-          label: Row
+          label: Photos in this row
+          label_singular: Photo
           widget: list
           summary: '{{fields.src | split("/") | last}}'
           fields: *photo

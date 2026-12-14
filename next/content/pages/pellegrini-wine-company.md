@@ -2,34 +2,34 @@
 title: Pellegrini Wine Company
 kind: project
 hero:
-  src: 2019/12/DSCF7841.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7841.jpg
 grid_image:
-  src: 2019/12/DSCF7971.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7971.jpg
 collection:
-  - - src: 2019/12/DSCF4403.jpg
-    - src: 2019/12/PW-2-1.jpg
-  - - src: 2019/12/DSCF5025.jpg
-    - src: 2019/12/DSCF5213.jpg
-  - - src: 2019/12/PW-8-1.jpg
-  - - src: 2019/12/DSCF4252.jpg
-    - src: 2019/12/DSCF4300-Edit.jpg
-  - - src: 2019/12/DSCF7737.jpg
-    - src: 2019/12/PW-17-2.jpg
-  - - src: 2019/12/DSCF7964.jpg
-  - - src: 2019/12/DSCF5191.jpg
-  - - src: 2019/12/PW-4-1.jpg
-    - src: 2019/12/DSCF4586-Edit-Edit.jpg
-  - - src: 2019/12/DSCF7761-Edit.jpg
-  - - src: 2019/12/DSCF5129.jpg
-  - - src: 2019/12/DSCF8003.jpg
-    - src: 2019/12/DSCF7672.jpg
-  - - src: 2019/12/DSCF7971.jpg
-    - src: 2019/12/DSCF7926-Edit.jpg
-  - - src: 2019/12/DSCF6436-1.jpg
-    - src: 2019/12/DSCF5068.jpg
-  - - src: 2019/12/DSCF7990-1.jpg
-    - src: 2019/12/DSCF7830-1.jpg
-  - - src: 2019/12/DSCF6330-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF4403.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/PW-2-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF5025.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF5213.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/PW-8-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF4252.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF4300-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7737.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/PW-17-2.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7964.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF5191.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/PW-4-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF4586-Edit-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7761-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF5129.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF8003.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7672.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7971.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7926-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF6436-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF5068.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7990-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7830-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF6330-Edit.jpg
 ---
 <div class="theme-meta-text">Client: Pellegrini Wine Company<br />
 Roles: Photography, Art Direction, Styling</div>

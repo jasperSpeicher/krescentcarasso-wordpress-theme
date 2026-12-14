@@ -2,44 +2,44 @@
 title: Penny Roma and Flour + Water Pasta Shop
 kind: project
 hero:
-  src: 2022/10/DSCF6913-Edit.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6913-Edit.jpg
 grid_image:
-  src: 2022/10/DSCF6627-Edit.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6627-Edit.jpg
 collection:
-  - - src: 2022/10/DSCF3879-Edit.jpg
-  - - src: 2022/10/DSCF0874-Edit-1.jpg
-  - - src: 2022/10/DSCF1046.jpg
-    - src: 2022/10/DSCF4177.jpg
-  - - src: 2022/10/DSCF4707.jpg
-  - - src: 2022/10/DSCF0518.jpg
-  - - src: 2022/10/DSCF3772.jpg
-    - src: 2022/10/DSCF4402-Edit.jpg
-  - - src: 2022/10/DSCF0990-Edit-2-1.jpg
-    - src: 2022/10/DSCF6445.jpg
-  - - src: 2022/10/DSCF6839-1.jpg
-    - src: 2022/10/DSCF0969.jpg
-  - - src: 2022/10/DSCF6617.jpg
-  - - src: 2022/10/DSCF4452-Edit.jpg
-  - - src: 2022/10/DSCF0576.jpg
-  - - src: 2022/10/DSCF3834-Edit-Edit.jpg
-    - src: 2022/10/DSCF6756.jpg
-  - - src: 2022/10/DSCF4113-Edit.jpg
-    - src: 2022/10/DSCF1044-Edit.jpg
-  - - src: 2022/10/DSCF6423-1.jpg
-  - - src: 2022/10/DSCF6723-Edit.jpg
-  - - src: 2022/10/DSCF1041-Edit.jpg
-  - - src: 2022/10/DSCF4038-Edit-2.jpg
-  - - src: 2022/10/DSCF6433.jpg
-    - src: 2022/10/DSCF6811-Edit.jpg
-  - - src: 2022/10/DSCF3765.jpg
-    - src: 2022/10/DSCF6846.jpg
-  - - src: 2022/10/DSCF6548.jpg
-    - src: 2022/10/DSCF6447.jpg
-  - - src: 2022/10/DSCF6879-Edit.jpg
-  - - src: 2022/10/DSCF6574-Edit.jpg
-    - src: 2022/10/DSCF3848-Edit.jpg
-  - - src: 2022/10/DSCF5004-Edit.jpg
-  - - src: 2022/10/DSCF6946-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF3879-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF0874-Edit-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1046.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4177.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4707.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF0518.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF3772.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4402-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF0990-Edit-2-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6445.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6839-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF0969.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6617.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4452-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF0576.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF3834-Edit-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6756.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4113-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1044-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6423-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6723-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1041-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4038-Edit-2.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6433.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6811-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF3765.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6846.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6548.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6447.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6879-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6574-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF3848-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF5004-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6946-Edit.jpg
 ---
 <div class="theme-meta-text">Client: Penny Roma and Flour + Water Pasta Shop<br />
 Roles: Photography, Art Direction, Styling</div>

@@ -24,6 +24,8 @@ const sizes = JSON.parse(fs.readFileSync(path.join(root, 'migration/wordpress-im
 const dimensionsFile = path.join(root, 'scripts/image-dimensions.json');
 const dimensions = JSON.parse(fs.readFileSync(dimensionsFile, 'utf8'));
 const urlFor = src => (/^https?:\/\//.test(src) ? src : UPLOADS + src);
+// Lookups are keyed by the path under WordPress's uploads folder, as exported.
+const keyFor = src => (src.startsWith(UPLOADS) ? src.slice(UPLOADS.length) : src);
 
 async function measure(src) {
   for (const range of ['bytes=0-262143', null]) {
@@ -40,12 +42,13 @@ async function measure(src) {
 
 function image(i) {
   if (!i?.src) return undefined;
-  const s = sizes[i.src] ?? {};
-  const [width, height] = dimensions[i.src];
+  const key = keyFor(i.src);
+  const s = sizes[key] ?? {};
+  const [width, height] = dimensions[key];
   return {
     url: urlFor(i.src),
-    large: urlFor(s.large ?? i.src),
-    medium: urlFor(s.medium_large ?? i.src),
+    large: urlFor(s.large ?? key),
+    medium: urlFor(s.medium_large ?? key),
     width,
     height,
     alt: i.alt ?? '',
@@ -71,7 +74,7 @@ const files = fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort()
 
 const srcs = files.flatMap(({ fm }) =>
   [fm.hero, fm.grid_image, ...(fm.gallery ?? []).flat(), ...(fm.collection ?? []).flat()])
-  .map(i => i?.src).filter(Boolean);
+  .map(i => i?.src && keyFor(i.src)).filter(Boolean);
 const unknown = [...new Set(srcs)].filter(src => !dimensions[src]);
 for (const src of unknown) dimensions[src] = await measure(src);
 if (unknown.length) {

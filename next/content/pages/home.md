@@ -2,93 +2,93 @@
 title: Home
 kind: home
 gallery:
-  - - src: 2020/03/DSCF7505-Edit-Edit-1-scaled.jpg
-    - src: 2019/03/DSCF8701-Edit.jpg
-    - src: 2020/01/DSCF0735-Edit.jpg
-    - src: 2016/12/arca-50.jpg
-  - - src: 2019/03/DSCF7352-Edit-Edit.jpg
-    - src: 2020/01/tawla-3.jpg
-    - src: 2019/03/DSCF9979-Edit-Edit-Edit-1.jpg
-    - src: 2019/03/DSCF0402-Edit.jpg
-  - - src: 2020/01/anne-1.jpg
-    - src: 2020/01/krescentcarasso-sf-tadichgrill-interior-2.jpg
-    - src: 2020/03/DSCF6685.jpg
-    - src: 2020/01/panzanella-1.jpg
-  - - src: 2020/01/Wayfare-45-1.jpg
-    - src: 2019/03/DSCF0280.jpg
-    - src: 2020/04/DSCF0303-Edit.jpg
-    - src: 2019/03/DSCF7429.jpg
-  - - src: 2022/10/DSCF3765.jpg
-    - src: 2020/03/DSCF5004-Edit-scaled.jpg
-    - src: 2020/01/padrecito-2.jpg
-    - src: 2019/03/salmon-ceasar-1.jpg
-  - - src: 2016/12/arca-52.jpg
-    - src: 2019/03/chicken-waffles-10.jpg
-    - src: 2020/03/DSCF8482.jpg
-    - src: 2016/12/arca-4-1.jpg
-  - - src: 2019/03/DSCF9083-Edit.jpg
-    - src: 2019/03/DSCF9246-Edit-2.jpg
-    - src: 2022/10/DSCF2051-Edit.jpg
-    - src: 2022/10/DSCF2783-2-Edit.jpg
-  - - src: 2022/10/DSCF2077-Edit.jpg
-    - src: 2022/10/GN-10-1.jpg
-    - src: 2022/10/DSCF2389-2-Edit.jpg
-    - src: 2022/10/DSCF4225-Edit-2-3.jpg
-  - - src: 2022/10/DSCF1046.jpg
-    - src: 2022/10/DSCF6399.jpg
-    - src: 2022/10/DSCF6433.jpg
-    - src: 2022/10/DSCF6839-1.jpg
-  - - src: 2022/10/DSCF0874-Edit.jpg
-    - src: 2022/10/DSCF3834-Edit-Edit.jpg
-    - src: 2022/10/DSCF6756.jpg
-    - src: 2022/10/DSCF5004-Edit.jpg
-  - - src: 2022/10/DSCF6627-Edit.jpg
-    - src: 2022/10/DSCF6723-Edit.jpg
-    - src: 2022/10/DSCF4441-Edit.jpg
-    - src: 2022/10/DSCF4639.jpg
-  - - src: 2022/10/untitled-276-3-Edit.jpg
-    - src: 2022/10/untitled-277-2.jpg
-    - src: 2022/10/untitled-278.jpg
-    - src: 2022/10/untitled-279.jpg
-  - - src: 2020/01/Screen-Shot-2020-01-20-at-1.49.02-PM.jpg
-    - src: 2016/12/arca-14.jpg
-    - src: 2016/12/arca-27.jpg
-    - src: 2019/03/DSCF9432-Edit.jpg
-  - - src: 2019/12/DSCF9615-Edit.jpg
-    - src: 2019/03/DSCF4355.jpg
-    - src: 2020/07/DSCF1364.jpg
-    - src: 2020/01/DSCF0513-Edit-1.jpg
-  - - src: 2020/03/DSCF8280-Edit.jpg
-    - src: 2016/12/arca-39.jpg
-    - src: 2020/01/dyafa-4-1.jpg
-    - src: 2019/03/DSCF2833.jpg
-  - - src: 2020/03/DSCF5325-scaled.jpg
-    - src: 2020/01/DSCF5146.jpg
-    - src: 2022/10/DSCF1672.jpg
-    - src: 2020/03/DSCF7304.jpg
-  - - src: 2019/03/DSCF4804.jpg
-    - src: 2019/03/DSCF9125.jpg
-    - src: 2019/03/DSCF2667.jpg
-    - src: 2022/10/DSCF2204-2.jpg
-  - - src: 2020/01/iw1-21.jpg
-    - src: 2019/03/DSCF0948-2.jpg
-    - src: 2019/03/DSCF0981.jpg
-    - src: 2019/12/DSCF9594-Edit.jpg
-  - - src: 2019/03/DSCF1064.jpg
-    - src: 2019/03/DSCF1082.jpg
-    - src: 2019/03/KrescentCarasso_SF_Kaiyo_scallop-tiradito-6.jpg
-    - src: 2019/03/DSCF2878.jpg
-  - - src: 2019/03/DSCF6922-3.jpg
-    - src: 2020/03/DSCF6547-1.jpg
-    - src: 2022/10/DSCF4113-Edit.jpg
-    - src: 2019/12/DSCF5025.jpg
-  - - src: 2019/12/DSCF9658.jpg
-    - src: 2016/12/arca-13.jpg
-    - src: 2016/12/arca-60.jpg
-    - src: 2019/12/DSCF0626.jpg
-  - - src: 2019/12/DSCF7761-Edit.jpg
-    - src: 2019/12/DSCF5068.jpg
-    - src: 2019/12/DSCF4403.jpg
-    - src: 2019/12/PW-2-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2020/03/DSCF7505-Edit-Edit-1-scaled.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF8701-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/01/DSCF0735-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-50.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF7352-Edit-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/01/tawla-3.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF9979-Edit-Edit-Edit-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0402-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2020/01/anne-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/01/krescentcarasso-sf-tadichgrill-interior-2.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/03/DSCF6685.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/01/panzanella-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2020/01/Wayfare-45-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0280.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/04/DSCF0303-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF7429.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF3765.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/03/DSCF5004-Edit-scaled.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/01/padrecito-2.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/salmon-ceasar-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-52.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/chicken-waffles-10.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/03/DSCF8482.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-4-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF9083-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF9246-Edit-2.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2051-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2783-2-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2077-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/GN-10-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2389-2-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4225-Edit-2-3.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1046.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6399.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6433.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6839-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF0874-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF3834-Edit-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6756.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF5004-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6627-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6723-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4441-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4639.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/untitled-276-3-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/untitled-277-2.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/untitled-278.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/untitled-279.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2020/01/Screen-Shot-2020-01-20-at-1.49.02-PM.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-14.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-27.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF9432-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF9615-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF4355.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/07/DSCF1364.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/01/DSCF0513-Edit-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2020/03/DSCF8280-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-39.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/01/dyafa-4-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF2833.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2020/03/DSCF5325-scaled.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/01/DSCF5146.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1672.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/03/DSCF7304.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF4804.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF9125.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF2667.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2204-2.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2020/01/iw1-21.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0948-2.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0981.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF9594-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1064.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1082.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/KrescentCarasso_SF_Kaiyo_scallop-tiradito-6.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF2878.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF6922-3.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2020/03/DSCF6547-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4113-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF5025.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF9658.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-13.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-60.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF0626.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF7761-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF5068.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/DSCF4403.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/12/PW-2-1.jpg
 ---
 

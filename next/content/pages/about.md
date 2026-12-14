@@ -2,9 +2,9 @@
 title: Contact
 kind: page
 hero:
-  src: 2020/07/DSCF8231-Edit-2-scaled.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2020/07/DSCF8231-Edit-2-scaled.jpg
 grid_image:
-  src: 2020/02/DSCF3645-Edit1.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2020/02/DSCF3645-Edit1.jpg
 contact_form: true
 ---
 <div>

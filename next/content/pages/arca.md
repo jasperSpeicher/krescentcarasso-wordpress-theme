@@ -2,60 +2,60 @@
 title: Arca
 kind: project
 hero:
-  src: 2016/12/arca-7.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-7.jpg
 grid_image:
-  src: 2016/12/arca-4-1.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-4-1.jpg
 collection:
-  - - src: 2016/12/arca-1.jpg
-    - src: 2016/12/arca-6.jpg
-  - - src: 2016/12/arca-3.jpg
-    - src: 2016/12/arca-60.jpg
-  - - src: 2016/12/arca-4-1.jpg
-  - - src: 2016/12/arca-8.jpg
-    - src: 2016/12/arca-9.jpg
-  - - src: 2016/12/arca-40.jpg
-    - src: 2016/12/arca-2.jpg
-  - - src: 2016/12/arca-11.jpg
-    - src: 2016/12/arca-27.jpg
-  - - src: 2016/12/arca-13.jpg
-  - - src: 2016/12/arca-23.jpg
-    - src: 2016/12/arca-14.jpg
-  - - src: 2016/12/arca-15.jpg
-    - src: 2016/12/arca-16.jpg
-  - - src: 2016/12/arca-17.jpg
-    - src: 2016/12/arca-18.jpg
-  - - src: 2016/12/redo-2.jpg
-    - src: 2016/12/arca-22.jpg
-  - - src: 2016/12/arca-21.jpg
-    - src: 2016/12/arca-30.jpg
-  - - src: 2016/12/arca-24.jpg
-  - - src: 2016/12/arca-25.jpg
-    - src: 2016/12/arca-28.jpg
-  - - src: 2016/12/arca-33-smaller.jpg
-  - - src: 2016/12/arca-31.jpg
-    - src: 2016/12/arca-29.jpg
-  - - src: 2016/12/arca-35.jpg
-  - - src: 2016/12/arca-37.jpg
-    - src: 2016/12/arca-38.jpg
-  - - src: 2016/12/arca-36.jpg
-    - src: 2016/12/arca-39.jpg
-  - - src: 2016/12/arca-41.jpg
-  - - src: 2016/12/arca-43.jpg
-    - src: 2016/12/arca-44.jpg
-  - - src: 2016/12/arca-45.jpg
-    - src: 2016/12/arca-46-2.jpg
-  - - src: 2016/12/arca-46.jpg
-    - src: 2016/12/arca-49.jpg
-  - - src: 2016/12/arca-50.jpg
-  - - src: 2016/12/arca-51.jpg
-  - - src: 2016/12/arca-52.jpg
-    - src: 2016/12/arca-53.jpg
-  - - src: 2016/12/arca-54.jpg
-    - src: 2016/12/arca-56.jpg
-  - - src: 2016/12/arca-57.jpg
-  - - src: 2016/12/arca-1-3.jpg
-  - - src: 2016/12/arca-60-1.jpg
-    - src: 2016/12/arca-66.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-6.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-3.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-60.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-4-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-8.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-9.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-40.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-2.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-11.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-27.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-13.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-23.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-14.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-15.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-16.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-17.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-18.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/redo-2.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-22.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-21.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-30.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-24.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-25.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-28.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-33-smaller.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-31.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-29.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-35.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-37.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-38.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-36.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-39.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-41.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-43.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-44.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-45.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-46-2.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-46.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-49.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-50.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-51.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-52.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-53.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-54.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-56.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-57.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-1-3.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-60-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2016/12/arca-66.jpg
 ---
 <div class="theme-meta-text">Client: Arca Restaurant<br />
 Roles: Photography, Art Direction, Styling</div>

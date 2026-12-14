@@ -2,32 +2,32 @@
 title: Dancing Yak
 kind: project
 hero:
-  src: 2019/03/DSCF1212-Edit-1.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1212-Edit-1.jpg
 grid_image:
-  src: 2019/03/DSCF1212.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1212.jpg
 collection:
-  - - src: 2019/03/DSCF0402-Edit.jpg
-    - src: 2019/03/DSCF0343-Edit.jpg
-  - - src: 2019/03/DSCF0617.jpg
-    - src: 2019/03/DSCF0779.jpg
-  - - src: 2019/03/DSCF1117.jpg
-    - src: 2019/03/DSCF1134-Edit.jpg
-  - - src: 2019/03/DSCF0812.jpg
-  - - src: 2019/03/DSCF5628-Edit.jpg
-    - src: 2019/03/DSCF1337.jpg
-  - - src: 2019/03/DSCF0556-2.jpg
-  - - src: 2019/03/DSCF0524.jpg
-  - - src: 2019/03/DSCF1236.jpg
-    - src: 2019/03/DSCF0565.jpg
-  - - src: 2019/03/DSCF1113.jpg
-  - - src: 2019/03/DSCF0473.jpg
-    - src: 2019/03/DSCF1378.jpg
-  - - src: 2019/03/DSCF0948-2.jpg
-    - src: 2019/03/DSCF0981.jpg
-  - - src: 2019/03/DSCF0531-Edit.jpg
-  - - src: 2019/03/DSCF5646-Edit.jpg
-  - - src: 2019/03/DSCF1064.jpg
-    - src: 2019/03/DSCF1082.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0402-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0343-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0617.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0779.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1117.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1134-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0812.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF5628-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1337.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0556-2.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0524.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1236.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0565.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1113.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0473.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1378.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0948-2.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0981.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF0531-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF5646-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1064.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2019/03/DSCF1082.jpg
 ---
 <div class="theme-meta-text">Client: Dancing Yak<br />
 Roles: Photography, Styling</div>

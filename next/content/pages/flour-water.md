@@ -2,46 +2,46 @@
 title: Flour + Water
 kind: project
 hero:
-  src: 2022/10/DSCF2034-Edit.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2034-Edit.jpg
 grid_image:
-  src: 2022/10/DSCF2051-Edit.jpg
+  src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2051-Edit.jpg
 collection:
-  - - src: 2022/10/DSCF2690-Edit.jpg
-    - src: 2022/10/DSCF2250-2-Edit.jpg
-  - - src: 2022/10/DSCF2077-Edit.jpg
-    - src: 2022/10/GN-10-1.jpg
-  - - src: 2022/10/DSCF2389-2-Edit.jpg
-  - - src: 2022/10/cappelletti-8.jpg
-  - - src: 2022/10/DSCF2051-Edit.jpg
-  - - src: 2022/10/DSCF1615.jpg
-    - src: 2022/10/DSCF2460-2-Edit.jpg
-  - - src: 2022/10/DSCF1337.jpg
-    - src: 2022/10/tonnarelli-3.jpg
-  - - src: 2022/10/DSCF1289-1.jpg
-  - - src: 2022/10/DSCF2664-Edit.jpg
-  - - src: 2022/10/DSCF2067-Edit.jpg
-    - src: 2022/10/DSCF4225-Edit-2-3.jpg
-  - - src: 2022/10/DSCF2680.jpg
-    - src: 2022/10/DSCF2023.jpg
-  - - src: 2022/10/DSCF2783-2-Edit.jpg
-  - - src: 2022/10/DSCF2136-2-Edit.jpg
-    - src: 2022/10/DSCF2173-2-2.jpg
-  - - src: 2022/10/DSCF1672.jpg
-    - src: 2022/10/DSCF1824-Edit.jpg
-  - - src: 2022/10/DSCF1337.jpg
-  - - src: 2022/10/DSCF2812-2-Edit.jpg
-    - src: 2022/10/DSCF2112.jpg
-  - - src: 2022/10/DSCF1342-Edit.jpg
-  - - src: 2022/10/DSCF2343-Edit.jpg
-  - - src: 2022/10/DSCF1637.jpg
-    - src: 2022/10/DSCF2204-2.jpg
-  - - src: 2022/10/DSCF2260-Edit-Edit-Edit.jpg
-  - - src: 2022/10/DSCF2526-2-1.jpg
-    - src: 2022/10/DSCF6598-Edit.jpg
-  - - src: 2022/10/DSCF4582.jpg
-    - src: 2022/10/DSCF4689.jpg
-  - - src: 2022/10/DSCF6700-Edit.jpg
-  - - src: 2022/10/DSCF4591-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2690-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2250-2-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2077-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/GN-10-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2389-2-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/cappelletti-8.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2051-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1615.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2460-2-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1337.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/tonnarelli-3.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1289-1.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2664-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2067-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4225-Edit-2-3.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2680.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2023.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2783-2-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2136-2-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2173-2-2.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1672.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1824-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1337.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2812-2-Edit.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2112.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1342-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2343-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF1637.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2204-2.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2260-Edit-Edit-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF2526-2-1.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6598-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4582.jpg
+    - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4689.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6700-Edit.jpg
+  - - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF4591-Edit.jpg
 ---
 <div class="theme-meta-text">Client: Flour and Water<br />
 Roles: Photography, Art Direction</div>
