@@ -67,7 +67,7 @@ async function send(file,img,status){
   try{bitmap=await createImageBitmap(file)}catch{status.textContent="Can't open this file. Try a JPEG.";return}
   try{
     status.textContent='Uploading…';
-    const [photo,thumb]=[await draw(bitmap,2560,.92),await draw(bitmap,480,.75)];
+    const [photo,thumb]=[await draw(bitmap,3000,.67),await draw(bitmap,480,.75)];
     img.src=URL.createObjectURL(thumb);
     const form=new FormData();form.append('photo',photo,file.name);form.append('thumb',thumb,'thumb.jpg');
     const res=await fetch('/photos',{method:'POST',body:form,redirect:'error'}),reply=await res.json();

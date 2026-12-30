@@ -208,7 +208,7 @@ test('ChatGPT can pass photos straight from the chat', async () => {
   const sent = await call('upload_photos', { photos: [file('https://files.oaiusercontent.com/ok', 'Beach Day.HEIC')] });
   const url = sent.content[0].text.split(': ')[1];
   assert.match(url, /^https:\/\/photos\.test\/photos\/\d{4}-\d{2}\/beach-day-[0-9a-f]{8}\.jpg$/);
-  assert.deepEqual(resized, [[2560, 'image/jpeg'], [480, 'image/jpeg']]);
+  assert.deepEqual(resized, [[3000, 'image/jpeg'], [480, 'image/jpeg']]);
   assert.equal(branches['staging'], undefined, 'uploading changes no page');
   assert.ok(!(await call('set_photos', { page: 'arca', banner: { url } })).isError);
 });
