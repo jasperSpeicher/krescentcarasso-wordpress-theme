@@ -1,0 +1,247 @@
+// Runs the whole Worker against an in-memory GitHub and photo bucket, using the
+// site's real content files. Nothing here touches the network.
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { beforeEach, test } from 'node:test';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
+import * as content from '../src/content.js';
+import worker from '../src/index.js';
+
+const TEAM = 'https://test.cloudflareaccess.com';
+const HOST = 'https://editor.test';
+const repo = new URL('../../../', import.meta.url);
+const { publicKey, privateKey } = await generateKeyPair('RS256');
+const { privateKey: strangerKey } = await generateKeyPair('RS256');
+const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'RS256' };
+
+const siteFiles = Object.fromEntries([
+  ...fs.readdirSync(new URL(content.PAGES, repo)).map(n => `${content.PAGES}/${n}`), content.MENU,
+].map(p => [p, fs.readFileSync(new URL(p, repo), 'utf8')]));
+
+let commits, branches, bucket, env;
+const json = (body, status = 200) => Response.json(body, { status });
+
+function fakeGitHub(method, path, body) {
+  let m;
+  if ((m = path.match(/^\/git\/ref\/heads\/(.+)$/))) return branches[m[1]] ? json({ object: { sha: branches[m[1]] } }) : json({}, 404);
+  if ((m = path.match(/^\/contents\/(.+)\?ref=(.+)$/))) {
+    const files = commits[m[2]].files;
+    if (m[1] in files) return json({ content: Buffer.from(files[m[1]]).toString('base64') });
+    const names = Object.keys(files).filter(f => f.startsWith(`${m[1]}/`)).map(f => ({ name: f.split('/').pop() }));
+    return names.length ? json(names) : json({}, 404);
+  }
+  if ((m = path.match(/^\/git\/commits\/(.+)$/))) return json({ tree: { sha: m[1] } });
+  if (path === '/git/trees') {
+    const sha = `t${Object.keys(commits).length}`;
+    commits[sha] = { files: { ...commits[body.base_tree].files, ...Object.fromEntries(body.tree.map(t => [t.path, t.content])) } };
+    return json({ sha });
+  }
+  if (path === '/git/commits') {
+    const sha = `c${Object.keys(commits).length}`;
+    commits[sha] = { files: commits[body.tree].files, message: body.message };
+    return json({ sha });
+  }
+  if (path === '/git/refs') { branches[body.ref.replace('refs/heads/', '')] = body.sha; return json({}); }
+  if ((m = path.match(/^\/git\/refs\/heads\/(.+)$/))) {
+    if (method === 'DELETE') { delete branches[m[1]]; return new Response(null, { status: 204 }); }
+    branches[m[1]] = body.sha;
+    return json({});
+  }
+  if ((m = path.match(/^\/compare\/(.+)\.\.\.(.+)$/))) {
+    const [a, b] = [commits[branches[m[1]]].files, commits[m[2]].files];
+    return json({ files: Object.keys(b).filter(f => a[f] !== b[f]).map(f => ({ filename: f, status: f in a ? 'modified' : 'added', patch: b[f] })) });
+  }
+  if (path === '/merges') { branches[body.base] = body.head; return json({}); }
+  throw new Error(`unexpected ${method} ${path}`);
+}
+
+beforeEach(() => {
+  commits = { base: { files: { ...siteFiles } } };
+  branches = { live: 'base' };
+  bucket = new Map();
+  env = {
+    ACCESS_TEAM_DOMAIN: TEAM, ACCESS_MCP_AUD: 'mcp', ACCESS_PAGES_AUD: 'pages', GITHUB_TOKEN: 'x', GITHUB_REPO: 'o/r',
+    LIVE_BRANCH: 'live', PREVIEW_URL: 'https://draft.test', PHOTO_BASE_URL: 'https://photos.test/',
+    PHOTOS: {
+      put: async (key, bytes) => void bucket.set(key, { key, bytes, uploaded: new Date(1e12 + bucket.size) }),
+      head: async key => bucket.get(key) ?? null,
+      get: async key => bucket.has(key) ? { arrayBuffer: async () => bucket.get(key).bytes.buffer } : null,
+      list: async ({ prefix }) => ({ objects: [...bucket.values()].filter(o => o.key.startsWith(prefix)), truncated: false }),
+    },
+  };
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input?.url ?? input);
+    if (url === `${TEAM}/cdn-cgi/access/certs`) return json({ keys: [jwk] });
+    const gh = 'https://api.github.com/repos/o/r';
+    if (url.startsWith(gh)) return fakeGitHub(init.method, url.slice(gh.length), init.body && JSON.parse(init.body));
+    if (init.method === 'HEAD') return new Response(null, { status: url.includes('missing') ? 404 : 200 });
+    throw new Error(`unexpected fetch ${url}`);
+  };
+});
+
+const token = (aud, { key = privateKey, issuer = TEAM, exp = '5m' } = {}) => new SignJWT({ email: 'k@example.com' })
+  .setProtectedHeader({ alg: 'RS256', kid: 'k1' }).setIssuer(issuer).setAudience(aud).setIssuedAt().setExpirationTime(exp).sign(key);
+const request = async (path, { aud = 'pages', jwt, headers, ...init } = {}) => worker.fetch(new Request(HOST + path, {
+  ...init, headers: { 'Cf-Access-Jwt-Assertion': jwt ?? await token(aud), ...headers },
+}), env);
+const rpc = async (method, params = {}, options = {}) => request('/mcp', {
+  aud: 'mcp', method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, ...options,
+});
+const call = async (name, args = {}) => (await (await rpc('tools/call', { name, arguments: args })).json()).result;
+const post = (path, fields, origin = HOST) => request(path, { method: 'POST', body: new URLSearchParams(fields), headers: { Origin: origin } });
+const draft = slug => commits[branches['chat-draft']].files[`${content.PAGES}/${slug}.md`];
+const getPage = async slug => JSON.parse((await call('get_page', { page: slug })).content[0].text);
+const jpeg = (n = 10) => new Uint8Array([0xff, 0xd8, 0xff, ...Array(n).fill(1)]);
+const upload = (photo = jpeg(), name = 'Beach Day.JPG', origin = HOST) => {
+  const body = new FormData();
+  body.append('photo', new File([photo], name));
+  body.append('thumb', new File([jpeg()], 'thumb.jpg'));
+  return request('/photos', { method: 'POST', body, headers: { Origin: origin } });
+};
+
+test('refuses anyone Access did not sign in', async () => {
+  const bad = [
+    'nonsense', await token('mcp', { key: strangerKey }), await token('other-app'),
+    await token('mcp', { issuer: 'https://evil.cloudflareaccess.com' }), await token('mcp', { exp: '-1m' }),
+  ];
+  for (const jwt of bad) assert.equal((await rpc('tools/list', {}, { jwt })).status, 403);
+  assert.equal((await worker.fetch(new Request(`${HOST}/review`), env)).status, 403);
+});
+
+test('refuses everything until Access is set up', async () => {
+  for (const gap of [{ ACCESS_TEAM_DOMAIN: '' }, { ACCESS_MCP_AUD: '' }, { ACCESS_PAGES_AUD: 'mcp' }]) {
+    const saved = { ...env };
+    Object.assign(env, gap);
+    assert.equal((await rpc('tools/list')).status, 403);
+    env = saved;
+  }
+});
+
+test('a chat\'s sign-in opens the tools but not the pages, and the reverse', async () => {
+  for (const path of ['/review', '/photos']) assert.equal((await request(path, { aud: 'mcp' })).status, 403);
+  assert.equal((await rpc('tools/list', {}, { jwt: await token('pages') })).status, 403);
+});
+
+test('chat has no way to publish, discard or delete', async () => {
+  const { result } = await (await rpc('tools/list')).json();
+  assert.deepEqual(result.tools.map(t => t.name).sort(),
+    ['create_project', 'edit_text', 'get_page', 'list_pages', 'recent_photos', 'set_photos']);
+});
+
+test('every page can be read, and rewriting one changes nothing', async () => {
+  for (const [path, text] of Object.entries(siteFiles)) {
+    if (path === content.MENU) assert.equal(content.writeMenu(content.readMenu(text)), text);
+    else {
+      assert.equal(content.writePage(content.readPage(text)), text);
+      await getPage(path.split('/').pop().replace('.md', ''));
+    }
+  }
+  assert.equal(JSON.parse((await call('list_pages')).content[0].text).pages.length, Object.keys(siteFiles).length - 1);
+});
+
+test('text edits go to the draft only, and HTML is escaped', async () => {
+  await call('edit_text', { page: 'about', find: 'Bay Area-based', replace_with: '<img src=x onerror=alert(1)>' });
+  assert.equal(branches.live, 'base');
+  assert.match(draft('about'), /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(draft('about'), /<img src=x/);
+
+  await call('edit_text', { page: 'clients', find: 'The Perennial', add_after: 'A & B <script>' });
+  assert.match(draft('clients'), /<li>The Perennial<\/li>\n<li>A &amp; B &lt;script&gt;<\/li>/);
+  assert.match(draft('about'), /onerror/, 'the second edit builds on the first');
+});
+
+test('text that is missing or ambiguous is refused, with nothing saved', async () => {
+  assert.ok((await call('edit_text', { page: 'about', find: 'no such words', replace_with: 'x' })).isError);
+  assert.match((await call('edit_text', { page: 'about', find: 'the', replace_with: 'x' })).content[0].text, /appears \d+ times/);
+  assert.ok((await call('edit_text', { page: 'about', find: 'max-width', replace_with: 'x' })).isError, 'styles are not text');
+  assert.equal(branches['chat-draft'], undefined);
+});
+
+test('page names can\'t reach other files', async () => {
+  for (const page of ['../menu', '../../src/index', 'arca.md', 'a/b', '', 'x\ny']) {
+    assert.ok((await call('edit_text', { page, find: 'a', replace_with: 'b' })).isError, page);
+  }
+  assert.ok(!content.isWritable('next/src/app/page.ts'));
+  assert.ok(!content.isWritable('next/content/pages/../../src/a.md'));
+});
+
+test('an uploaded photo can be seen and added to a page', async () => {
+  const { url } = await (await upload()).json();
+  assert.match(url, /^https:\/\/photos\.test\/photos\/\d{4}-\d{2}\/beach-day-[0-9a-f]{8}\.jpg$/);
+  const seen = await call('recent_photos');
+  assert.equal(seen.content[1].text.split(' ')[0], url);
+  assert.equal(seen.content[2].type, 'image');
+
+  const { rows } = await getPage('arca');
+  const result = await call('set_photos', { page: 'arca', rows: [[{ url, description: 'A beach' }], ...rows] });
+  assert.match(result.content[0].text, /1 photo\(s\) added/);
+  const { fm } = content.readPage(draft('arca'));
+  assert.deepEqual(fm.collection[0], [{ src: url, alt: 'A beach' }]);
+  assert.deepEqual(fm.collection.slice(1), content.readPage(siteFiles[`${content.PAGES}/arca.md`]).fm.collection);
+});
+
+test('photos from elsewhere are refused', async () => {
+  const urls = ['https://evil.test/a.jpg', 'https://photos.test/photos/2026-01/nope-12345678.jpg', 'https://photos.test/../x.jpg',
+    'https://krescentcarasso.com/wp-content/uploads/2020/01/missing.jpg', 'https://krescentcarasso.com/wp-content/uploads/../../wp-login.php', 'javascript:alert(1)'];
+  for (const url of urls) assert.ok((await call('set_photos', { page: 'arca', banner: { url } })).isError, url);
+  assert.equal(branches['chat-draft'], undefined);
+});
+
+test('dropping a photo from a page is reported', async () => {
+  const { rows } = await getPage('home');
+  const result = await call('set_photos', { page: 'home', rows: rows.slice(1) });
+  assert.match(result.content[0].text, /no longer on this page/);
+  assert.ok(content.readPage(draft('home')).fm.gallery, 'the home page keeps its own kind of rows');
+});
+
+test('uploads must be photos, a sensible size, and from our own page', async () => {
+  assert.equal((await upload(new TextEncoder().encode('<svg onload=alert(1)>'))).status, 400);
+  assert.equal((await upload(jpeg(15 * 1024 * 1024))).status, 400);
+  assert.equal((await upload(jpeg(), 'a.jpg', 'https://evil.test')).status, 403);
+  assert.equal(bucket.size, 0);
+});
+
+test('a new project gets a page and the first place in the menu', async () => {
+  await call('create_project', { title: 'Café Zoë', credits: ['Client: Café Zoë'], paragraphs: ['Hello <b>there</b>'] });
+  assert.equal(draft('cafe-zoe'), '---\ntitle: Café Zoë\nkind: project\n---\n<div class="theme-meta-text">Client: Café Zoë</div>\n<p>Hello &lt;b&gt;there&lt;/b&gt;</p>\n');
+  const menu = content.readMenu(commits[branches['chat-draft']].files[content.MENU]);
+  assert.deepEqual(menu.find(i => i.path === '/projects').children[0], { title: 'Café Zoë', page: 'cafe-zoe' });
+  assert.ok((await call('create_project', { title: 'Arca' })).isError);
+});
+
+test('publishing puts exactly the reviewed version live', async () => {
+  await call('edit_text', { page: 'about', find: 'Bay Area-based', replace_with: 'one' });
+  const reviewed = branches['chat-draft'];
+  assert.match(await (await request('/review')).text(), new RegExp(`value="${reviewed}"`));
+  assert.equal((await post('/publish', { sha: reviewed }, 'https://evil.test')).status, 403);
+
+  await call('edit_text', { page: 'about', find: 'one food', replace_with: 'two food' });
+  assert.equal((await post('/publish', { sha: reviewed })).status, 409, 'changed since review');
+  assert.equal(branches.live, 'base');
+
+  const latest = branches['chat-draft'];
+  assert.equal((await post('/publish', { sha: latest })).status, 200);
+  assert.equal(branches.live, latest);
+  assert.equal(branches['chat-draft'], undefined);
+});
+
+test('a draft that touches code can\'t be published', async () => {
+  commits.sneaky = { files: { ...siteFiles, 'next/src/app/page.ts': 'evil' } };
+  branches['chat-draft'] = 'sneaky';
+  assert.equal((await post('/publish', { sha: 'sneaky' })).status, 409);
+  assert.equal(branches.live, 'base');
+});
+
+test('discarding leaves the live site alone', async () => {
+  await call('edit_text', { page: 'about', find: 'Bay Area-based', replace_with: 'x' });
+  assert.equal((await post('/discard', { sha: branches['chat-draft'] })).status, 200);
+  assert.deepEqual(branches, { live: 'base' });
+});
+
+test('the review page escapes draft content', async () => {
+  commits.x = { files: { ...siteFiles, [`${content.PAGES}/arca.md`]: '<script>alert(1)</script>' } };
+  branches['chat-draft'] = 'x';
+  assert.doesNotMatch(await (await request('/review')).text(), /<script>alert/);
+});

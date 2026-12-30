@@ -1,0 +1,25 @@
+// Lets Krescent edit the site by chatting with Claude or ChatGPT. See PLAN.md.
+{
+  "name": "krescentcarasso-editor",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "krescentcarasso-images" }],
+  "vars": {
+    // Cloudflare Access. While any of these is empty, every request is refused.
+    "ACCESS_TEAM_DOMAIN": "", // https://<team>.cloudflareaccess.com
+    "ACCESS_MCP_AUD": "", // the application covering /mcp
+    "ACCESS_PAGES_AUD": "", // the application covering everything else
+
+    "GITHUB_REPO": "jasperSpeicher/krescentcarasso-wordpress-theme",
+    // The branch Cloudflare Pages publishes. Switch to master at cutover.
+    "LIVE_BRANCH": "static-site",
+    "PREVIEW_URL": "https://chat-draft.krescentcarasso-wordpress-theme.pages.dev",
+    // Where photos in the bucket are served from, with a trailing slash.
+    "PHOTO_BASE_URL": "https://images.krescentcarasso.com/"
+  }
+  // Secret, set with `npx wrangler secret put GITHUB_TOKEN`: a fine-grained token
+  // for this one repo, with Contents read and write and nothing else.
+}
