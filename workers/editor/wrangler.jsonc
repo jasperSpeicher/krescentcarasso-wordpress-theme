@@ -8,10 +8,10 @@
   "observability": { "enabled": true },
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "krescentcarasso-images" }],
   "vars": {
-    // Cloudflare Access. While any of these is empty, every request is refused.
-    "ACCESS_TEAM_DOMAIN": "", // https://<team>.cloudflareaccess.com
+    // Cloudflare Access. Whatever an empty value covers is refused.
+    "ACCESS_TEAM_DOMAIN": "https://spring-wave-8c1e.cloudflareaccess.com",
     "ACCESS_MCP_AUD": "", // the application covering /mcp
-    "ACCESS_PAGES_AUD": "", // the application covering everything else
+    "ACCESS_PAGES_AUD": "ef619665843edd17ea359d92114bb8f7d5608339fee1612546fd206d8e573401", // the application covering everything else
 
     "GITHUB_REPO": "jasperSpeicher/krescentcarasso-wordpress-theme",
     // The branch Cloudflare Pages publishes. Switch to master at cutover.
