@@ -1,7 +1,6 @@
 /* Ported from page-single.component.css plus the page-specific rules of
-   app.component.css. /deep/ removed; the absolutely positioned image rows
+   app.component.css. Its /deep/ rules are in styles.css; the absolutely positioned image rows
    are replaced by CSS justification. */
-
 
 .theme-hero--cropped {
   position: relative;
@@ -78,21 +77,6 @@
   display: none;
 }
 
-.theme-meta-text {
-  border-bottom: 1px solid #ccc;
-  padding-bottom: 20px;
-  margin-bottom: 25px;
-  line-height: 1.5;
-  font-size: 1.4rem;
-  font-weight: 200;
-}
-
-.theme-meta-text span {
-  font-size: 1.25rem;
-  text-transform: uppercase;
-  margin-right: 8px;
-}
-
 .theme-body-text {
   position: relative;
   padding-top: 30px;
@@ -105,15 +89,6 @@
 
 .theme-body-text .content {
   position: relative;
-}
-
-.theme-body-text .content p a {
-  color: #000;
-}
-.theme-body-text .content ul {
-  text-align: center;
-  list-style-type: none;
-  padding: 0;
 }
 
 .theme-collection img {
@@ -150,6 +125,7 @@
 img {
   display: block;
   width: 100%;
+  height: auto;
 }
 
 .back-to-top {
@@ -202,13 +178,6 @@ img {
   pointer-events: none;
 }
 
-input.wpcf7-submit {
-  background-color: #000;
-  color: #fff;
-  border: none;
-  padding: 0.5em 1em;
-}
-
 @media (max-width: 1064px) {
   .theme-body-text {
     padding-left: 2rem;
@@ -249,17 +218,6 @@ input.wpcf7-submit {
     padding-top: 1rem;
     padding-bottom: 2rem;
   }
-  .theme-meta-text {
-    border-bottom: 1px solid #ccc;
-    padding-bottom: 15px;
-    margin-bottom: 25px;
-    line-height: 1.5;
-    font-size: 1rem;
-    font-weight: 200;
-  }
-  .theme-meta-text span {
-    font-size: 0.9rem;
-  }
   .image-grids__flat-list {
     display: block;
   }
@@ -299,61 +257,6 @@ input.wpcf7-submit {
   display: none;
 }
 
-
-.explore.all .theme-image-grid__image {
-  opacity: 0.4;
-}
-
-.explore.all .theme-image-grid__image:hover {
-  opacity: 1;
-  cursor: pointer;
-}
-
-.explore .theme-image-grid__image {
-  opacity: 0.4;
-}
-
-.explore .theme-image-grid__image:hover {
-  opacity: 1;
-  cursor: pointer;
-}
-
-.explore .theme-image-grid__image.theme-image-grid__image--active {
-  opacity: 1;
-}
-
-.contact .theme-hero,
-.clients .theme-hero {
-  display: none;
-}
-
-.contact .theme-body-text {
-  position: relative;
-  padding: 3rem 2rem;
-  font-weight: 300;
-  max-width: 1600px;
-}
-
-.about .theme-body-text .content,
-.contact .theme-body-text .content {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.about .theme-page-body {
-  max-width: 1000px;
-}
-
-.about .theme-body-text .content p {
-  margin-top: 0;
-  margin-bottom: 1.5rem;
-}
-
-/* .about .theme-body-text .content p a {
-  text-decoration: underline;
-}
-
-*/
 a[href="http://krescentcarasso.com/contact/"],
 a[href="https://krescentcarasso.com/contact/"]
 {
@@ -363,115 +266,4 @@ a[href="https://krescentcarasso.com/contact/"]
   border: 1px solid #000;
   text-decoration: none !important;
   width: fit-content;
-}
-
-.about .theme-body-text .content div.col-60 {
-  float: left;
-  width: 60%;
-  padding: 0 1rem 0 0;
-}
-
-.about .theme-body-text .content div.col-60 {
-  display: block !important;
-}
-
-.about .theme-body-text .content div.col-60 img {
-  width: 100%;
-  height: auto;
-}
-
-.about .theme-body-text .content div.col-40 {
-  float: left;
-  width: 40%;
-  padding: 0 0 0 1rem;
-}
-
-.about .theme-body-text .content div.col-40 p {
-  margin-top: 0;
-}
-
-.about .theme-hero--cropped {
-  display: none;
-}
-
-.about .theme-hero--natural .theme-hero__image {
-  display: none;
-}
-
-.about .theme-hero__image::before {
-  display: none !important;
-}
-
-.about .theme-hero h2 {
-  display: none !important;
-}
-
-.about .theme-hero--natural {
-  /* padding-left: 2rem; */
-  display: block;
-  /* width: 40%;
-  float: left; */
-}
-
-.theme-body-text .has-text-align-center {
-  text-align: center;
-}
-
-.theme-body-text .link-large {
-  font-size: 1.5rem;
-}
-
-.theme-body-text h2 {
-  font-size: 1.5rem;
-}
-
-.theme-body-text .content h3 {
-  margin-top: 50px;
-}
-
-.theme-body-text .content h3:nth-of-type(1) {
-  margin-top: 0;
-}
-
-.contact .theme-body-text .content,
-.contact .theme-body-text .content input,
-.contact .theme-body-text .content textarea {
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  resize: none;
-}
-
-.contact .theme-body-text .content input[type="submit"] {
-  background: black;
-  color: white;
-  font-weight: bold;
-  padding: 5px 20px;
-  -webkit-appearance: none;
-  outline: none;
-  border: none;
-  float: right;
-  width: auto;
-}
-
-.contact form {
-  opacity: 0;
-  transition: opacity 500ms ease;
-}
-
-.contact .contact-form-visible form {
-  opacity: 1;
-}
-
-@media (max-width: 950px) {
-  .about .theme-body-text .content div.col-60,
-  .about .theme-body-text .content div.col-40 {
-    width: 100%;
-    float: none;
-    padding: 0;
-  }
-  .about .theme-body-text .content p,
-  .about .theme-body-text .content div.col-40 p {
-    margin-top: 1.5rem;
-  }
 }

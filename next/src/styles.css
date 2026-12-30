@@ -21,6 +21,8 @@ html {
 
 .container-fluid {
   position: relative;
+  margin-left: auto;
+  margin-right: auto;
   padding-left: 20px;
   padding-right: 20px;
 }
@@ -40,4 +42,202 @@ html {
 
 @media (min-width: 576px) {
   .col-sm-3 { width: 25%; }
+}
+
+/* Rules the old theme applied with /deep/. They style page text, which Angular's
+   per-component styles cannot reach, and pages by the slug class on .app. */
+
+/* Text defaults the old theme took from Bootstrap. */
+app-root .theme-body-text { color: #333; line-height: 1.42857143; }
+app-root .theme-body-text a { text-decoration: none; }
+
+app-root .theme-meta-text {
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+  line-height: 1.5;
+  font-size: 1.4rem;
+  font-weight: 200;
+}
+
+app-root .theme-meta-text span {
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  margin-right: 8px;
+}
+
+app-root .theme-body-text .content p a {
+  color: #000;
+}
+
+app-root .theme-body-text .content ul {
+  text-align: center;
+  list-style-type: none;
+  padding: 0;
+}
+
+app-root input.wpcf7-submit {
+  background-color: #000;
+  color: #fff;
+  border: none;
+  padding: 0.5em 1em;
+}
+
+@media (max-width: 768px) {
+  app-root .theme-meta-text {
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+    font-size: 1rem;
+    font-weight: 200;
+  }
+  app-root .theme-meta-text span {
+    font-size: 0.9rem;
+  }
+}
+
+app-root .contact .theme-hero,
+app-root .clients .theme-hero {
+  display: none;
+}
+
+app-root .contact .theme-body-text {
+  position: relative;
+  padding: 3rem 2rem;
+  font-weight: 300;
+  max-width: 1600px;
+}
+
+app-root .about .theme-body-text .content,
+app-root .contact .theme-body-text .content {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+app-root .about .theme-page-body {
+  max-width: 1000px;
+}
+
+app-root .about .theme-body-text .content p {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+app-root a[href="http://krescentcarasso.com/contact/"],
+app-root a[href="https://krescentcarasso.com/contact/"] {
+  display: block;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  border: 1px solid #000;
+  text-decoration: none !important;
+  width: fit-content;
+}
+
+app-root .about .theme-body-text .content div.col-60 {
+  float: left;
+  width: 60%;
+  padding: 0 1rem 0 0;
+}
+
+app-root .about .theme-body-text .content div.col-60 {
+  display: block !important;
+}
+
+app-root .about .theme-body-text .content div.col-60 img {
+  width: 100%;
+  height: auto;
+}
+
+app-root .about .theme-body-text .content div.col-40 {
+  float: left;
+  width: 40%;
+  padding: 0 0 0 1rem;
+}
+
+app-root .about .theme-body-text .content div.col-40 p {
+  margin-top: 0;
+}
+
+app-root .about .theme-hero--cropped {
+  display: none;
+}
+
+app-root .about .theme-hero--natural .theme-hero__image {
+  display: none;
+}
+
+app-root .about .theme-hero__image::before {
+  display: none !important;
+}
+
+app-root .about .theme-hero h2 {
+  display: none !important;
+}
+
+app-root .about .theme-hero--natural {
+  display: block;
+}
+
+app-root .theme-body-text .has-text-align-center {
+  text-align: center;
+}
+
+app-root .theme-body-text .link-large {
+  font-size: 1.5rem;
+}
+
+app-root .theme-body-text h2 {
+  font-size: 1.5rem;
+}
+
+app-root .theme-body-text .content h3 {
+  margin-top: 50px;
+}
+
+app-root .theme-body-text .content h3:nth-of-type(1) {
+  margin-top: 0;
+}
+
+app-root .contact .theme-body-text .content,
+app-root .contact .theme-body-text .content input,
+app-root .contact .theme-body-text .content textarea {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  resize: none;
+}
+
+app-root .contact .theme-body-text .content input[type="submit"] {
+  background: black;
+  color: white;
+  font-weight: bold;
+  padding: 5px 20px;
+  -webkit-appearance: none;
+  outline: none;
+  border: none;
+  float: right;
+  width: auto;
+}
+
+app-root .contact form {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+app-root .contact .contact-form-visible form {
+  opacity: 1;
+}
+
+@media (max-width: 950px) {
+  app-root .about .theme-body-text .content div.col-60,
+  app-root .about .theme-body-text .content div.col-40 {
+    width: 100%;
+    float: none;
+    padding: 0;
+  }
+  app-root .about .theme-body-text .content p,
+  app-root .about .theme-body-text .content div.col-40 p {
+    margin-top: 1.5rem;
+  }
 }

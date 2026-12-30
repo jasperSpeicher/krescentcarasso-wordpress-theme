@@ -32,6 +32,8 @@
         }
       </div>
     } @else {
+      <!-- empty here, as on the old site: it clears the fixed header on phones -->
+      <div class="image-grids container-fluid"></div>
       <div class="theme-page-body container-fluid">
 
         <div class="theme-hero theme-hero--cropped theme-hero--fade-in">
@@ -42,7 +44,7 @@
           <h2>{{ p.title }}</h2>
         </div>
 
-        <div class="theme-hero theme-hero--natural">
+        <div class="theme-hero theme-hero--natural theme-hero--fade-in">
           <div class="theme-hero__image">
             @if (p.hero; as hero) {
               <img [src]="hero.large" [width]="hero.width" [height]="hero.height"
