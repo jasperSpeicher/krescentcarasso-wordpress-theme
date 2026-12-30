@@ -17,6 +17,7 @@ Krescent Carasso is a Bay Area-based food and portrait photographer. She receive
 The New York Times, The Wall Street Journal, Conde Nast Traveler, Forbes, The Michelin Guide, GQ, Esquire, 7×7, Wine Spectator, Marin Magazine, and the San Francisco Chronicle.</p>
 <p><strong>Selected Clients</strong><br />
 Flour + Water, Mr Jiu’s, Sorell, Arca Tulum, Che Fico, Slice House, Zagat, The Infatuation, Pellegrini Wine Company, The Monarch Group, West Coast Wine, Hangar One, Jameson, Don Julio</p>
+<p>Testing the editor.</p>
 </div>
 <div style="clear: both; height: 1px; width: 100%"></div>
 <style>
