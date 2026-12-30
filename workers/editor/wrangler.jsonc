@@ -10,7 +10,7 @@
   "vars": {
     // Cloudflare Access. Whatever an empty value covers is refused.
     "ACCESS_TEAM_DOMAIN": "https://spring-wave-8c1e.cloudflareaccess.com",
-    "ACCESS_MCP_AUD": "", // the application covering /mcp
+    "ACCESS_MCP_AUD": "f85740a46956451de5506e35ae363f654c77b9e846f418d01dd0e02832f8b317", // the application covering /mcp
     "ACCESS_PAGES_AUD": "ef619665843edd17ea359d92114bb8f7d5608339fee1612546fd206d8e573401", // the application covering everything else
 
     "GITHUB_REPO": "jasperSpeicher/krescentcarasso-wordpress-theme",
