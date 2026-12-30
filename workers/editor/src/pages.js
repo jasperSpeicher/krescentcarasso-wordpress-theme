@@ -40,10 +40,10 @@ export function review({ sha, files, previewUrl }) {
   if (!sha) return page('Review', '<h1>Nothing to review</h1><p>There are no changes waiting. Ask in the chat for a change and it will show up here.</p>');
   const name = path => (path.endsWith('/menu.yml') ? 'Menu' : path.split('/').pop().replace(/\.md$/, ''));
   return page('Review', `<h1>Review your changes</h1>
-<p>Look at the preview first. It takes about two minutes to catch up after a change.</p>
-<p><a class="button" href="${esc(previewUrl)}" target="_blank" rel="noopener">Open the preview</a></p>
+<p>Look at staging first. It takes about two minutes to catch up after a change.</p>
+<p><a class="button" href="${esc(previewUrl)}" target="_blank" rel="noopener">Open staging</a></p>
 <ul>${files.map(f => `<li>${esc(name(f.path))}${f.status === 'added' ? ' (new)' : ''}<details><summary>Exact changes</summary><pre>${esc(f.patch)}</pre></details></li>`).join('')}</ul>
-<form method="post" action="/publish"><input type="hidden" name="sha" value="${esc(sha)}"><button class="main">Publish</button></form>
+<form method="post" action="/publish"><input type="hidden" name="sha" value="${esc(sha)}"><button class="main">Publish to the live site</button></form>
 <form method="post" action="/discard" id="discard"><input type="hidden" name="sha" value="${esc(sha)}"><button>Discard changes</button></form>`,
   `document.getElementById('discard').addEventListener('submit',e=>{if(!confirm('Throw away these changes?'))e.preventDefault()})`);
 }

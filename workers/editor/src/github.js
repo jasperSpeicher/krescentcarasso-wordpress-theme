@@ -2,7 +2,9 @@
 
 import { EditError, isWritable } from './content.js';
 
-export const DRAFT = 'chat-draft';
+// Staging starts from the live site at the first change and is removed once
+// published or discarded, so it never drifts from what's live.
+export const DRAFT = 'staging';
 
 export function github(env) {
   const call = async (method, path, body, { missing } = {}) => {
@@ -77,7 +79,7 @@ export function github(env) {
       const bad = (await changes(sha)).filter(f => !isWritable(f.path) || !['added', 'modified'].includes(f.status));
       if (bad.length) throw new EditError('This draft changes more than the site\'s content, so it can\'t be published here. Ask Jasper to look.');
       try {
-        await call('POST', '/merges', { base: env.LIVE_BRANCH, head: sha, commit_message: 'content: publish chat draft' });
+        await call('POST', '/merges', { base: env.LIVE_BRANCH, head: sha, commit_message: 'content: publish staging' });
       } catch (e) {
         if (e.status === 409) throw new EditError('The same page was changed somewhere else in the meantime. Ask Jasper to help combine them.');
         throw e;

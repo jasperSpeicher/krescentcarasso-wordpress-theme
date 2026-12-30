@@ -16,7 +16,7 @@
     "GITHUB_REPO": "jasperSpeicher/krescentcarasso-wordpress-theme",
     // The branch Cloudflare Pages publishes. Switch to master at cutover.
     "LIVE_BRANCH": "static-site",
-    "PREVIEW_URL": "https://chat-draft.krescentcarasso-wordpress-theme.pages.dev",
+    "PREVIEW_URL": "https://staging.krescentcarasso-wordpress-theme.pages.dev",
     // Where photos in the bucket are served from, with a trailing slash.
     "PHOTO_BASE_URL": "https://images.krescentcarasso.com/"
   }

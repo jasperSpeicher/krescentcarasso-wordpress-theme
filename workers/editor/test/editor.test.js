@@ -91,7 +91,7 @@ const rpc = async (method, params = {}, options = {}) => request('/mcp', {
 });
 const call = async (name, args = {}) => (await (await rpc('tools/call', { name, arguments: args })).json()).result;
 const post = (path, fields, origin = HOST) => request(path, { method: 'POST', body: new URLSearchParams(fields), headers: { Origin: origin } });
-const draft = slug => commits[branches['chat-draft']].files[`${content.PAGES}/${slug}.md`];
+const draft = slug => commits[branches['staging']].files[`${content.PAGES}/${slug}.md`];
 const getPage = async slug => JSON.parse((await call('get_page', { page: slug })).content[0].text);
 const jpeg = (n = 10) => new Uint8Array([0xff, 0xd8, 0xff, ...Array(n).fill(1)]);
 const upload = (photo = jpeg(), name = 'Beach Day.JPG', origin = HOST) => {
@@ -156,7 +156,7 @@ test('text that is missing or ambiguous is refused, with nothing saved', async (
   assert.ok((await call('edit_text', { page: 'about', find: 'no such words', replace_with: 'x' })).isError);
   assert.match((await call('edit_text', { page: 'about', find: 'the', replace_with: 'x' })).content[0].text, /appears \d+ times/);
   assert.ok((await call('edit_text', { page: 'about', find: 'max-width', replace_with: 'x' })).isError, 'styles are not text');
-  assert.equal(branches['chat-draft'], undefined);
+  assert.equal(branches['staging'], undefined);
 });
 
 test('page names can\'t reach other files', async () => {
@@ -186,7 +186,7 @@ test('photos from elsewhere are refused', async () => {
   const urls = ['https://evil.test/a.jpg', 'https://photos.test/photos/2026-01/nope-12345678.jpg', 'https://photos.test/../x.jpg',
     'https://krescentcarasso.com/wp-content/uploads/2020/01/missing.jpg', 'https://krescentcarasso.com/wp-content/uploads/../../wp-login.php', 'javascript:alert(1)'];
   for (const url of urls) assert.ok((await call('set_photos', { page: 'arca', banner: { url } })).isError, url);
-  assert.equal(branches['chat-draft'], undefined);
+  assert.equal(branches['staging'], undefined);
 });
 
 test('dropping a photo from a page is reported', async () => {
@@ -206,14 +206,14 @@ test('uploads must be photos, a sensible size, and from our own page', async () 
 test('a new project gets a page and the first place in the menu', async () => {
   await call('create_project', { title: 'Café Zoë', credits: ['Client: Café Zoë'], paragraphs: ['Hello <b>there</b>'] });
   assert.equal(draft('cafe-zoe'), '---\ntitle: Café Zoë\nkind: project\n---\n<div class="theme-meta-text">Client: Café Zoë</div>\n<p>Hello &lt;b&gt;there&lt;/b&gt;</p>\n');
-  const menu = content.readMenu(commits[branches['chat-draft']].files[content.MENU]);
+  const menu = content.readMenu(commits[branches['staging']].files[content.MENU]);
   assert.deepEqual(menu.find(i => i.path === '/projects').children[0], { title: 'Café Zoë', page: 'cafe-zoe' });
   assert.ok((await call('create_project', { title: 'Arca' })).isError);
 });
 
 test('publishing puts exactly the reviewed version live', async () => {
   await call('edit_text', { page: 'about', find: 'Bay Area-based', replace_with: 'one' });
-  const reviewed = branches['chat-draft'];
+  const reviewed = branches['staging'];
   assert.match(await (await request('/review')).text(), new RegExp(`value="${reviewed}"`));
   assert.equal((await post('/publish', { sha: reviewed }, 'https://evil.test')).status, 403);
 
@@ -221,27 +221,27 @@ test('publishing puts exactly the reviewed version live', async () => {
   assert.equal((await post('/publish', { sha: reviewed })).status, 409, 'changed since review');
   assert.equal(branches.live, 'base');
 
-  const latest = branches['chat-draft'];
+  const latest = branches['staging'];
   assert.equal((await post('/publish', { sha: latest })).status, 200);
   assert.equal(branches.live, latest);
-  assert.equal(branches['chat-draft'], undefined);
+  assert.equal(branches['staging'], undefined);
 });
 
 test('a draft that touches code can\'t be published', async () => {
   commits.sneaky = { files: { ...siteFiles, 'next/src/app/page.ts': 'evil' } };
-  branches['chat-draft'] = 'sneaky';
+  branches['staging'] = 'sneaky';
   assert.equal((await post('/publish', { sha: 'sneaky' })).status, 409);
   assert.equal(branches.live, 'base');
 });
 
 test('discarding leaves the live site alone', async () => {
   await call('edit_text', { page: 'about', find: 'Bay Area-based', replace_with: 'x' });
-  assert.equal((await post('/discard', { sha: branches['chat-draft'] })).status, 200);
+  assert.equal((await post('/discard', { sha: branches['staging'] })).status, 200);
   assert.deepEqual(branches, { live: 'base' });
 });
 
 test('the review page escapes draft content', async () => {
   commits.x = { files: { ...siteFiles, [`${content.PAGES}/arca.md`]: '<script>alert(1)</script>' } };
-  branches['chat-draft'] = 'x';
+  branches['staging'] = 'x';
   assert.doesNotMatch(await (await request('/review')).text(), /<script>alert/);
 });
