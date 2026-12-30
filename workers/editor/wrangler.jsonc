@@ -7,6 +7,7 @@
   "preview_urls": false,
   "observability": { "enabled": true },
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "krescentcarasso-images" }],
+  "images": { "binding": "IMAGES" }, // shrinks photos sent from ChatGPT
   "vars": {
     // Cloudflare Access. Whatever an empty value covers is refused.
     "ACCESS_TEAM_DOMAIN": "https://spring-wave-8c1e.cloudflareaccess.com",

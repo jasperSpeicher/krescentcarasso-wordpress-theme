@@ -19,7 +19,7 @@ const siteFiles = Object.fromEntries([
   ...fs.readdirSync(new URL(content.PAGES, repo)).map(n => `${content.PAGES}/${n}`), content.MENU,
 ].map(p => [p, fs.readFileSync(new URL(p, repo), 'utf8')]));
 
-let commits, branches, bucket, env;
+let commits, branches, bucket, env, resized;
 const json = (body, status = 200) => Response.json(body, { status });
 
 function fakeGitHub(method, path, body) {
@@ -60,9 +60,18 @@ beforeEach(() => {
   commits = { base: { files: { ...siteFiles } } };
   branches = { live: 'base' };
   bucket = new Map();
+  resized = [];
   env = {
     ACCESS_TEAM_DOMAIN: TEAM, ACCESS_MCP_AUD: 'mcp', ACCESS_PAGES_AUD: 'pages', GITHUB_TOKEN: 'x', GITHUB_REPO: 'o/r',
     LIVE_BRANCH: 'live', PREVIEW_URL: 'https://draft.test', PHOTO_BASE_URL: 'https://photos.test/',
+    IMAGES: {
+      input: stream => ({ transform: t => ({ output: async o => {
+        const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        if (bytes[0] !== 0xff) throw new Error('not an image');
+        resized.push([t.width, o.format]);
+        return { response: () => new Response(jpeg()) };
+      } }) }),
+    },
     PHOTOS: {
       put: async (key, bytes) => void bucket.set(key, { key, bytes, uploaded: new Date(1e12 + bucket.size) }),
       head: async key => bucket.get(key) ?? null,
@@ -75,6 +84,11 @@ beforeEach(() => {
     if (url === `${TEAM}/cdn-cgi/access/certs`) return json({ keys: [jwk] });
     const gh = 'https://api.github.com/repos/o/r';
     if (url.startsWith(gh)) return fakeGitHub(init.method, url.slice(gh.length), init.body && JSON.parse(init.body));
+    if (url.startsWith('https://files.oaiusercontent.com/')) {
+      assert.equal(init.redirect, 'manual');
+      if (url.endsWith('/gone')) return new Response(null, { status: 404 });
+      return new Response(url.endsWith('/huge') ? jpeg(21 * 1024 * 1024) : url.endsWith('/text') ? 'hello' : jpeg());
+    }
     if (init.method === 'HEAD') return new Response(null, { status: url.includes('missing') ? 404 : 200 });
     throw new Error(`unexpected fetch ${url}`);
   };
@@ -127,7 +141,7 @@ test('a chat\'s sign-in opens the tools but not the pages, and the reverse', asy
 test('chat has no way to publish, discard or delete', async () => {
   const { result } = await (await rpc('tools/list')).json();
   assert.deepEqual(result.tools.map(t => t.name).sort(),
-    ['create_project', 'edit_text', 'get_page', 'list_pages', 'recent_photos', 'set_photos']);
+    ['create_project', 'edit_text', 'get_page', 'list_pages', 'recent_photos', 'set_photos', 'upload_photos']);
 });
 
 test('every page can be read, and rewriting one changes nothing', async () => {
@@ -180,6 +194,32 @@ test('an uploaded photo can be seen and added to a page', async () => {
   const { fm } = content.readPage(draft('arca'));
   assert.deepEqual(fm.collection[0], [{ src: url, alt: 'A beach' }]);
   assert.deepEqual(fm.collection.slice(1), content.readPage(siteFiles[`${content.PAGES}/arca.md`]).fm.collection);
+});
+
+test('ChatGPT can pass photos straight from the chat', async () => {
+  const { result } = await (await rpc('tools/list')).json();
+  const tool = result.tools.find(t => t.name === 'upload_photos');
+  assert.deepEqual(tool._meta['openai/fileParams'], ['photos']);
+  const { properties, required } = tool.inputSchema.properties.photos.items;
+  assert.deepEqual(Object.keys(properties).sort(), ['download_url', 'file_id', 'file_name', 'mime_type']);
+  assert.deepEqual(required.sort(), ['download_url', 'file_id']);
+
+  const file = (download_url, file_name) => ({ download_url, file_id: 'file_1', file_name });
+  const sent = await call('upload_photos', { photos: [file('https://files.oaiusercontent.com/ok', 'Beach Day.HEIC')] });
+  const url = sent.content[0].text.split(': ')[1];
+  assert.match(url, /^https:\/\/photos\.test\/photos\/\d{4}-\d{2}\/beach-day-[0-9a-f]{8}\.jpg$/);
+  assert.deepEqual(resized, [[2560, 'image/jpeg'], [480, 'image/jpeg']]);
+  assert.equal(branches['staging'], undefined, 'uploading changes no page');
+  assert.ok(!(await call('set_photos', { page: 'arca', banner: { url } })).isError);
+});
+
+test('chat uploads must be photos from ChatGPT, and a sensible size', async () => {
+  const urls = ['https://evil.test/a.jpg', 'http://files.oaiusercontent.com/ok', 'https://oaiusercontent.com.evil.test/a', 'https://evil-oaiusercontent.com/a',
+    'https://x@evil.test/.oaiusercontent.com/', 'https://files.oaiusercontent.com@evil.test/', 'not a link',
+    'https://files.oaiusercontent.com/gone', 'https://files.oaiusercontent.com/huge', 'https://files.oaiusercontent.com/text'];
+  const { content: [{ text }] } = await call('upload_photos', { photos: urls.map(download_url => ({ download_url, file_id: 'f' })) });
+  assert.equal(text.match(/^f: not uploaded\./gm)?.length, urls.length, text);
+  assert.equal(bucket.size, 0);
 });
 
 test('photos from elsewhere are refused', async () => {

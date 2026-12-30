@@ -14,7 +14,7 @@ looks at it, and one click makes it live. The site's code never changes.
 **Photos:** Claude only passes attached files to connectors in its public
 directory, which this isn't. So the chat gives her a link to a private drop page.
 She drops photos there and goes back to the chat, which can see small copies of
-them. The same page works from ChatGPT.
+them. ChatGPT can also pass attached photos straight to this server.
 
 **Content** stays in `next/content` in git: no database, full history, easy undo.
 
@@ -30,7 +30,7 @@ Neither depends on the other, so either can be removed later.
 | A chat's sign-in is stolen | It opens only `/mcp`. The review and photo pages are a separate Access application, so it can't publish. |
 | Code gets changed | The server writes only `next/content/pages/*.md` and `menu.yml`, checked on every save and again before publishing. |
 | Scripts injected into the site | The chat supplies plain text only; HTML is escaped. |
-| Bad uploads | JPEG only, checked by content, size-limited, random names. Photos are re-encoded in her browser, which strips location data. |
+| Bad uploads | JPEG only, checked by content, size-limited, random names. Photos are re-encoded, in her browser or by Cloudflare Images, which strips location data. Files from a chat are fetched only from ChatGPT's file server. |
 | Publishing something she didn't see | Publish is tied to the exact version on the review page. |
 
 **Remaining risk:** the GitHub token can write to this one repo, code included. Our
