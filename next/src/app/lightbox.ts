@@ -11,6 +11,7 @@ const MIN_PADDING = 80;
   styleUrl: './lightbox.css',
   host: {
     '(document:keydown)': 'onKey($event)',
+    '(window:popstate)': 'visible.set(false)',
     '(window:resize)': 'visible() && rect.set(fit())',
   },
 })
@@ -38,12 +39,16 @@ export class LightboxComponent {
     this.growing.set(true);
     this.rect.set({ top, left, width, height: width * image.height / image.width });
     this.visible.set(true);
+    // A history entry of its own, so the browser's Back button closes the photo.
+    history.pushState({ ...history.state, lightbox: true }, '');
     setTimeout(() => this.visible() && this.rect.set(this.fit()), 100);
   }
 
   close(event?: Event) {
     event?.preventDefault();
+    if (!this.visible()) return;
     this.visible.set(false);
+    history.back();
   }
 
   step(by: number, event?: Event) {
