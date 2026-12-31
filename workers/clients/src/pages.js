@@ -103,7 +103,7 @@ figure[hidden]{display:none}
 .open img{display:block;width:100%;height:auto}
 .heart{position:absolute;right:4px;bottom:4px;width:48px;height:48px;padding:0;border:0;display:grid;place-items:center}
 .heart svg{fill:rgb(0 0 0/.3);stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 0 2px rgb(0 0 0/.5))}
-.heart[aria-pressed=true] svg{fill:#e0244a}
+.heart[aria-pressed=true] svg{fill:#fff}
 .heart:disabled{opacity:1}
 .heart:disabled[aria-pressed=false]{visibility:hidden}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;justify-content:center;padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom))}
@@ -114,7 +114,7 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto auto}
 dialog>button{position:absolute;border:0;font-size:2.25rem;line-height:1;width:56px;height:56px;padding:0;background:rgb(255 255 255/.75)}
 .close{top:.5rem;right:.5rem}.prev{left:0;top:calc(50% - 56px)}.next{right:0;top:calc(50% - 56px)}
 .under{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:center;padding:.5rem 1rem calc(1rem + env(safe-area-inset-bottom));font-size:.9rem}
-.under .heart{position:static}.under .heart svg{stroke:#000;fill:none;filter:none}.under .heart[aria-pressed=true] svg{fill:#e0244a;stroke:#e0244a}
+.under .heart{position:static}.under .heart svg{stroke:#000;fill:none;filter:none}.under .heart[aria-pressed=true] svg{fill:#000}
 .under .heart:disabled[aria-pressed=false]{visibility:visible;opacity:.35}
 .under input{flex:0 1 22rem}
 #problem{text-align:center;margin:0 1rem}#problem:empty{display:none}
