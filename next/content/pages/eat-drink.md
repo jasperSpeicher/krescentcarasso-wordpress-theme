@@ -62,5 +62,7 @@ gallery:
     - src: https://krescentcarasso.com/wp-content/uploads/2020/04/DSCF0303-Edit.jpg
   - - src: https://krescentcarasso.com/wp-content/uploads/2020/01/iw1-37.jpg
     - src: https://krescentcarasso.com/wp-content/uploads/2022/10/DSCF6913-Edit.jpg
+    - src: https://images.krescentcarasso.com/photos/2026-12/codex-clipboard-0256cc0b-f514-4856-9d4a-99a0563d.jpg
+      alt: Close-up of pepperoni pizza with sliced jalapeños, yellow peppers and dollops of white cheese.
 ---
 
