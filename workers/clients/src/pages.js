@@ -30,7 +30,9 @@ button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid #000;outline-offset:3px}
 form.ask{display:grid;gap:.9rem;max-width:20rem;margin:1.5rem auto 0;text-align:left}
 form.ask label{display:grid;gap:.25rem;font-size:.9rem}
-input{font:400 1rem/1.5 Lato,sans-serif;padding:.6rem .7rem;border:1px solid #767676;border-radius:0;width:100%;background:#fff;color:#000}
+input{font:400 1rem/1.5 Lato,sans-serif;padding:.5rem 0;border:0;border-bottom:1px solid #999;border-radius:0;width:100%;background:none;color:inherit}
+input:focus-visible{outline:0;border-color:#000;box-shadow:0 1px #000}
+input::placeholder{color:#767676}
 .error{color:#b00020;font-weight:400}
 ${css}
 </style></head><body>${brand ? BRAND : ''}${body}${script && `<script nonce="${nonce}">${script}</script>`}</body></html>`, {
@@ -86,7 +88,7 @@ ${selecting ? `<button class="icon heart" type="button" aria-pressed="${!!p.pick
 <button type="button" class="icon prev" id="prev" aria-label="Previous photo">${PREV}</button><button type="button" class="icon next" id="next" aria-label="Next photo">${NEXT}</button>
 <div class="under"><span id="name"></span>${!selecting ? '' : g.sent_at
     ? `<span id="sentnote"></span><form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
-    : '<input id="note" maxlength="1000" placeholder="Add a note for Krescent" aria-label="Note for Krescent">'}</div><p class="error" id="problem" role="alert"></p></dialog>
+    : '<form id="noteform"><input id="note" maxlength="1000" autocomplete="off" enterkeyhint="done" placeholder="Add a note for Krescent" aria-label="Note for Krescent"><button id="savenote" hidden>Save</button><span id="saved" role="status"></span></form>'}</div><p class="error" id="problem" role="alert"></p></dialog>
 <p id="toast" class="toast" role="alert" hidden></p>`, {
     status: error ? 403 : 200,
     brand: false,
@@ -141,7 +143,8 @@ dialog{border:0;padding:0;background:#fff;color:inherit}
 #big{color:transparent;width:100%;height:100%;object-fit:contain;padding:0 72px;min-height:0}
 .prev,.next{position:absolute;top:calc(50% - 22px)}.prev{left:12px}.next{right:12px}
 .under{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;justify-content:center;padding:.75rem 1rem calc(1rem + env(safe-area-inset-bottom));font-size:.85rem;color:#555}
-.under input{flex:0 1 22rem}
+#noteform{flex:0 1 30rem;display:grid;grid-template-columns:1fr 5.5rem;gap:1rem;align-items:center;min-height:44px}
+#savenote{padding:.7rem 0}#savenote[hidden]{display:none}#savenote:not([hidden])+#saved{display:none}
 #problem{text-align:center;margin:0 1rem;padding-bottom:1rem}#problem:empty{display:none}
 #get{width:min(26rem,calc(100vw - 2rem));padding:1rem 2rem 2rem}
 #get .icon{margin:0 0 .5rem -.75rem}#get .button{margin:0 .25rem .5rem 0}#get p{margin:.75rem 0 0}
@@ -154,7 +157,7 @@ dialog{border:0;padding:0;background:#fff;color:inherit}
 .cover>div{grid-column:1;padding:1.75rem 0 .5rem}
 .top{padding:.75rem 12px}main{margin:0 6px 3rem}
 #big{padding:0}.prev,.next{display:none}
-.under input{flex-basis:100%}
+#noteform{flex-basis:100%}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.heart,.open::after{transition:opacity .2s}}
 `;
@@ -200,7 +203,7 @@ function show(i){
   $('problem').textContent='';
   $('big').src=G.base+'/large/'+f.dataset.id;$('big').alt=f.dataset.name;
   $('name').textContent=f.dataset.name;
-  if($('note'))$('note').value=f.dataset.note;
+  if($('note')){$('note').value=f.dataset.note;$('saved').textContent='';unsaved()}
   if($('sentnote'))$('sentnote').textContent=f.dataset.note&&'Your note: '+f.dataset.note;
   $('bigheart')?.setAttribute('aria-pressed',isPicked(f));
   if($('one'))$('one').href=G.base+'/original/'+f.dataset.id;
@@ -211,8 +214,12 @@ async function keepNote(){
   const f=figures[at],note=$('note');
   if(!view.open||!note||G.sent||note.value.trim()===f.dataset.note)return;
   const old=f.dataset.note;f.dataset.note=note.value.trim();
-  if(!await save(f,{note:f.dataset.note}))f.dataset.note=old;
+  const ok=await save(f,{note:f.dataset.note});
+  if(!ok)f.dataset.note=old;
+  if(figures[at]===f){unsaved();$('saved').textContent=ok?'Saved':''}
 }
+// Notes also save when the client moves on without pressing Save.
+function unsaved(){$('savenote').hidden=$('note').value.trim()===figures[at].dataset.note}
 // Each photo goes in the shortest column so far, uncropped.
 function layout(){
   const grid=$('grid'),gap=6,n=Math.max(2,Math.round(grid.clientWidth/340)),w=(grid.clientWidth-gap*(n-1))/n,ends=Array(n).fill(0);
@@ -236,6 +243,8 @@ figures.forEach((f,i)=>{
 });
 $('bigheart')?.addEventListener('click',()=>toggle(figures[at]));
 $('note')?.addEventListener('change',keepNote);
+$('note')?.addEventListener('input',()=>{$('saved').textContent='';unsaved()});
+$('noteform')?.addEventListener('submit',e=>{e.preventDefault();$('problem').textContent='';keepNote();$('note').blur()});
 $('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
 $('close').addEventListener('click',()=>{keepNote();view.close()});
 view.addEventListener('cancel',keepNote);
