@@ -85,16 +85,18 @@ export default {
 
     if (post && g.kind === 'final' && action === 'unlock') {
       const photos = await store.getPhotos(env.DB, g.id);
-      const again = error => pages.gallery(g, photos, { error, parts: splitIntoParts(photos) });
+      let photo;
+      const again = error => pages.gallery(g, photos, { error, photo, parts: splitIntoParts(photos) });
       if (await store.tooManyGuesses(env.DB, g.id)) return again('Too many tries. Wait 15 minutes, then try again.');
       const form = await request.formData();
+      photo = photos.find(p => p.id === form.get('photo'))?.id;
       const email = String(form.get('email') ?? '').trim().toLowerCase();
       if (!EMAIL.test(email) || email.length > 254) return again('Enter your email address.');
       if (g.pin && await store.sign(g, 'pin', String(form.get('pin') ?? '').trim()) !== g.pin) {
         await store.wrongGuess(env.DB, g.id);
         return again('That PIN isn\'t right.');
       }
-      return back({ 'Set-Cookie': setCookie(g, 'download', `${encodeURIComponent(email).replace(/\./g, '~')}.${await downloadToken(g, email)}`) }, '#get');
+      return back({ 'Set-Cookie': setCookie(g, 'download', `${encodeURIComponent(email).replace(/\./g, '~')}.${await downloadToken(g, email)}`) }, photo ? `#photo-${photo}` : '#get');
     }
 
     if (post && g.kind === 'selects') {
