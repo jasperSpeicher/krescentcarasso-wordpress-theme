@@ -62,5 +62,7 @@ gallery:
     - src: https://images.krescentcarasso.com/uploads/2020/04/DSCF0303-Edit.jpg
   - - src: https://images.krescentcarasso.com/uploads/2020/01/iw1-37.jpg
     - src: https://images.krescentcarasso.com/uploads/2022/10/DSCF6913-Edit.jpg
+    - src: https://images.krescentcarasso.com/photos/2026-12/codex-clipboard-41d0ba3e-7ac7-4eb6-ab1d-99b3c485.jpg
+      alt: Orange flames rise from a pan as a cook stirs with a long-handled spoon.
 ---
 
