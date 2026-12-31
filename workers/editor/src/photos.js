@@ -10,7 +10,7 @@ const CHATGPT_FILES = /^https:\/\/([a-z0-9-]+\.)*oaiusercontent\.com\//;
 const KEY = /^(photos\/\d{4}-\d{2}\/[a-z0-9-]+|uploads\/\d{4}\/\d{2}\/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*)\.jpg$/;
 
 const isJpeg = bytes => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-const thumbKey = key => key.replace(/^photos\//, 'thumbs/');
+const thumbKey = key => key.replace(/^photos\//, 'thumbs/').replace(/^uploads\//, 'thumbs/uploads/');
 
 export async function savePhoto(env, form) {
   const [photo, thumb] = [form.get('photo'), form.get('thumb')];
@@ -27,7 +27,7 @@ async function store(env, filename, full, small) {
   const options = { httpMetadata: { contentType: 'image/jpeg', cacheControl: 'public, max-age=31536000, immutable' } };
   await env.PHOTOS.put(thumbKey(key), small, options);
   await env.PHOTOS.put(key, full, options);
-  return env.PHOTO_BASE_URL + key;
+  return { url: env.PHOTO_BASE_URL + key, thumb: small };
 }
 
 // A photo dropped into ChatGPT, which passes a temporary link to it. Re-encoding
@@ -40,18 +40,19 @@ export async function saveChatPhoto(env, { download_url, file_name }) {
   const response = await fetch(download_url, { redirect: 'manual' });
   if (!response.ok) throw new EditError('ChatGPT\'s copy of the photo couldn\'t be opened. Attach it again.');
   const original = await readUpTo(response.body, MAX_CHAT_FILE);
-  const jpeg = async (bytes, size, quality) => {
-    try {
-      const out = await env.IMAGES.input(new Blob([bytes]).stream())
-        .transform({ width: size, height: size, fit: 'scale-down' }).output({ format: 'image/jpeg', quality });
-      return new Uint8Array(await out.response().arrayBuffer());
-    } catch (e) {
-      console.error('resize', e.message);
-      throw new EditError('That file couldn\'t be read as a photo.');
-    }
-  };
-  const full = await jpeg(original, 3000, 75);
-  return store(env, file_name ?? '', full, await jpeg(full, 480, 75));
+  const full = await resize(env, original, 3000);
+  return store(env, file_name ?? '', full, await resize(env, full, 480));
+}
+
+async function resize(env, bytes, size) {
+  try {
+    const out = await env.IMAGES.input(new Blob([bytes]).stream())
+      .transform({ width: size, height: size, fit: 'scale-down' }).output({ format: 'image/jpeg', quality: 75 });
+    return new Uint8Array(await out.response().arrayBuffer());
+  } catch (e) {
+    console.error('resize', e.message);
+    throw new EditError('That file couldn\'t be read as a photo.');
+  }
 }
 
 async function readUpTo(stream, max) {
@@ -65,7 +66,7 @@ async function readUpTo(stream, max) {
   return new Uint8Array(await new Blob(chunks).arrayBuffer());
 }
 
-export async function recentPhotos(env, count) {
+export async function recentPhotos(env, count, skip) {
   const all = [];
   let cursor;
   do {
@@ -73,17 +74,28 @@ export async function recentPhotos(env, count) {
     all.push(...page.objects);
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
-  const recent = all.sort((a, b) => b.uploaded - a.uploaded).slice(0, count);
+  const recent = all.sort((a, b) => b.uploaded - a.uploaded).slice(skip, skip + count);
   return Promise.all(recent.map(async o => {
     const thumb = await env.PHOTOS.get(thumbKey(o.key));
     return { url: env.PHOTO_BASE_URL + o.key, uploaded: o.uploaded, thumb: thumb && new Uint8Array(await thumb.arrayBuffer()) };
   }));
 }
 
+// The small copy of any photo on the site. The old site's photos get theirs the
+// first time it's needed.
+export async function smallCopy(env, url) {
+  const key = await checkPhoto(env, url);
+  const saved = await env.PHOTOS.get(thumbKey(key));
+  if (saved) return new Uint8Array(await saved.arrayBuffer());
+  const small = await resize(env, new Uint8Array(await (await env.PHOTOS.get(key)).arrayBuffer()), 480);
+  await env.PHOTOS.put(thumbKey(key), small, { httpMetadata: { contentType: 'image/jpeg' } });
+  return small;
+}
+
 // Pages may only show photos that exist in the bucket: ones uploaded here, or
 // the old site's, under uploads/.
 export async function checkPhoto(env, url) {
   const key = url.startsWith(env.PHOTO_BASE_URL) ? url.slice(env.PHOTO_BASE_URL.length) : null;
-  if (key && KEY.test(key) && (await env.PHOTOS.head(key))) return;
+  if (key && KEY.test(key) && (await env.PHOTOS.head(key))) return key;
   throw new EditError(`${url} isn't one of the site's photos. Use an address from recent_photos or get_page.`);
 }

@@ -64,7 +64,7 @@ export default {
       case 'POST /photos':
         if (tooBig(request, MAX_UPLOAD)) return Response.json({ error: 'That photo is too large.' }, { status: 413 });
         try {
-          const photo = await savePhoto(env, await request.formData());
+          const { url: photo } = await savePhoto(env, await request.formData());
           console.log('photo', email, photo);
           return Response.json({ url: photo });
         } catch (e) {

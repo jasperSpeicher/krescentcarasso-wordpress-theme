@@ -143,7 +143,7 @@ test('a chat\'s sign-in opens the tools but not the pages, and the reverse', asy
 test('chat has no way to publish, discard or delete', async () => {
   const { result } = await (await rpc('tools/list')).json();
   assert.deepEqual(result.tools.map(t => t.name).sort(),
-    ['create_project', 'edit_text', 'get_page', 'list_pages', 'recent_photos', 'set_photos', 'upload_photos']);
+    ['create_project', 'edit_text', 'get_page', 'list_pages', 'recent_photos', 'see_photos', 'set_photos', 'upload_photos']);
 });
 
 test('every page can be read, and rewriting one changes nothing', async () => {
@@ -224,6 +224,7 @@ test('ChatGPT can pass photos straight from the chat', async () => {
   const file = (download_url, file_name) => ({ download_url, file_id: 'file_1', file_name });
   const sent = await call('upload_photos', { photos: [file('https://files.oaiusercontent.com/ok', 'Beach Day.HEIC')] });
   const url = sent.content[0].text.split(': ')[1];
+  assert.equal(sent.content[1].type, 'image', 'the chat sees what it uploaded');
   assert.match(url, /^https:\/\/photos\.test\/photos\/\d{4}-\d{2}\/beach-day-[0-9a-f]{8}\.jpg$/);
   assert.deepEqual(resized, [[3000, 'image/jpeg'], [480, 'image/jpeg']]);
   assert.equal(branches['staging'], undefined, 'uploading changes no page');
@@ -234,7 +235,7 @@ test('chat uploads must be photos from ChatGPT, and a sensible size', async () =
   const urls = ['https://evil.test/a.jpg', 'http://files.oaiusercontent.com/ok', 'https://oaiusercontent.com.evil.test/a', 'https://evil-oaiusercontent.com/a',
     'https://x@evil.test/.oaiusercontent.com/', 'https://files.oaiusercontent.com@evil.test/', 'not a link',
     'https://files.oaiusercontent.com/gone', 'https://files.oaiusercontent.com/huge', 'https://files.oaiusercontent.com/text'];
-  const { content: [{ text }] } = await call('upload_photos', { photos: urls.map(download_url => ({ download_url, file_id: 'f' })) });
+  const text = (await call('upload_photos', { photos: urls.map(download_url => ({ download_url, file_id: 'f' })) })).content.map(c => c.text).join('\n');
   assert.equal(text.match(/^f: not uploaded\./gm)?.length, urls.length, text);
   assert.equal(bucket.size, 0);
 });
@@ -244,6 +245,27 @@ test('the old site\'s photos can be used on any page', async () => {
   bucket.set(key, { key, bytes: jpeg(), uploaded: new Date() });
   assert.ok(!(await call('set_photos', { page: 'ovo', banner: { url: `https://photos.test/${key}` } })).isError);
   assert.equal((await call('recent_photos')).content.length, 1, 'but they aren\'t listed as uploads');
+});
+
+test('the chat can look at any photo on the site, and the small copy is kept', async () => {
+  const key = 'uploads/2016/12/arca-52.jpg';
+  bucket.set(key, { key, bytes: jpeg(), uploaded: new Date() });
+  for (let i = 0; i < 2; i++) {
+    const { content: [line, image] } = await call('see_photos', { urls: [`https://photos.test/${key}`] });
+    assert.equal(line.text, `https://photos.test/${key}`);
+    assert.equal(image.type, 'image');
+  }
+  assert.equal(resized.length, 1);
+  assert.ok((await call('see_photos', { urls: ['https://evil.test/a.jpg'] })).isError);
+});
+
+test('a pile of 60 photos can be seen in parts and put on a page together', async () => {
+  for (let i = 0; i < 60; i++) await upload(jpeg(), `p${i}.jpg`);
+  const urls = [];
+  for (const skip of [0, 20, 40]) urls.push(...(await call('recent_photos', { count: 20, skip })).content.filter(c => / \(uploaded /.test(c.text)).map(c => c.text.split(' ')[0]));
+  assert.equal(new Set(urls).size, 60);
+  assert.ok(!(await call('set_photos', { page: 'arca', rows: urls.map(url => [{ url }]) })).isError);
+  assert.equal(content.readPage(draft('arca')).fm.collection.length, 60);
 });
 
 test('photos from elsewhere are refused', async () => {
