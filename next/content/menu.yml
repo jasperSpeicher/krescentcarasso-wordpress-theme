@@ -1,5 +1,6 @@
 - title: Projects
   path: /projects
+  columns: 6
   children:
     - title: Penny Roma and Flour + Water Pasta Shop
       page: penny-roma-flour-and-water-pasta-shop
