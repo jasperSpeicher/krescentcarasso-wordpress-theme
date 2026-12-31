@@ -60,6 +60,14 @@ export function github(env) {
       return new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\n/g, '')), c => c.charCodeAt(0)));
     },
 
+    // The published versions of a file, newest first.
+    async history(path) {
+      return (await call('GET', `/commits?sha=${env.LIVE_BRANCH}&path=${path}&per_page=20`))
+        .map(c => ({ version: c.sha, date: c.commit.committer.date, change: c.commit.message.split('\n')[0] }));
+    },
+
+    live: () => head(env.LIVE_BRANCH),
+
     async list(dir, ref) {
       return (await call('GET', `/contents/${dir}?ref=${ref}`)).map(f => f.name);
     },

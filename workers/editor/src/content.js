@@ -108,6 +108,32 @@ export function projectBody(credits, paragraphs) {
   return `${meta}${paragraphs.map(p => `<p>${escape(p)}</p>`).join('\n')}\n`;
 }
 
+// Adds credits above, and paragraphs below, whatever text a page already has.
+export function addText({ fm, body }, credits, paragraphs) {
+  if (fm.gallery) throw new EditError('That page only shows photos, so text on it wouldn\'t appear.');
+  if (credits.length && fm.kind !== 'project') throw new EditError('Only project pages have credits. Add it as a paragraph instead.');
+  if (credits.length && body.includes('theme-meta-text')) throw new EditError('That page already has credits. Change them with edit_text.');
+  const [top, bottom] = [projectBody(credits, []), projectBody([], paragraphs)];
+  return [credits.length && top.trim(), body.trim(), paragraphs.length && bottom.trim()].filter(Boolean).join('\n') + '\n';
+}
+
+// ---- The Projects grid
+
+export const projectsOf = menu => menu.find(item => item.path === '/projects');
+
+// Puts the grid in a new order. Every project now in it must be placed or hidden,
+// so none can disappear by being forgotten.
+export function arrangeGrid(menu, order, hide, titleOf) {
+  const projects = projectsOf(menu);
+  const now = new Map((projects.children ?? []).map(c => [c.page, c]));
+  if (new Set(order).size !== order.length) throw new EditError('A project is listed twice.');
+  const both = order.filter(p => hide.includes(p));
+  if (both.length) throw new EditError(`Listed as both shown and hidden: ${both.join(', ')}.`);
+  const missing = [...now.keys()].filter(p => !order.includes(p) && !hide.includes(p));
+  if (missing.length) throw new EditError(`List every project in the grid, or hide it. Missing: ${missing.join(', ')}.`);
+  projects.children = order.map(page => now.get(page) ?? { title: titleOf(page), page });
+}
+
 // ---- Photos
 
 const rowsField = fm => (fm.gallery ? 'gallery' : 'collection');

@@ -34,6 +34,14 @@ function fakeGitHub(method, path, body) {
     return names.length ? json(names) : json({}, 404);
   }
   if ((m = path.match(/^\/git\/commits\/(.+)$/))) return json({ tree: { sha: m[1] } });
+  if ((m = path.match(/^\/commits\?sha=(.+)&path=(.+)&per_page=20$/))) {
+    const out = [];
+    for (let sha = branches[m[1]]; sha; sha = commits[sha].parents?.[0]) {
+      const parent = commits[sha].parents?.[0];
+      if (commits[sha].files[m[2]] !== commits[parent]?.files[m[2]]) out.push({ sha, commit: { message: commits[sha].message ?? 'start', committer: { date: '2026-12-01' } } });
+    }
+    return json(out);
+  }
   if (path === '/git/trees') {
     const sha = `t${Object.keys(commits).length}`;
     commits[sha] = { files: { ...commits[body.base_tree].files, ...Object.fromEntries(body.tree.map(t => [t.path, t.content])) } };
@@ -143,7 +151,8 @@ test('a chat\'s sign-in opens the tools but not the pages, and the reverse', asy
 test('chat has no way to publish, discard or delete', async () => {
   const { result } = await (await rpc('tools/list')).json();
   assert.deepEqual(result.tools.map(t => t.name).sort(),
-    ['create_project', 'edit_text', 'get_page', 'list_pages', 'recent_photos', 'see_photos', 'set_grid_width', 'set_photos', 'upload_photos']);
+    ['add_text', 'arrange_projects', 'create_project', 'edit_text', 'get_page', 'list_pages', 'page_history', 'recent_photos', 'rename_project',
+      'restore_page', 'see_photos', 'set_grid_width', 'set_photos', 'upload_photos']);
 });
 
 test('every page can be read, and rewriting one changes nothing', async () => {
@@ -305,6 +314,72 @@ test('the projects grid can be made wider or narrower, leaving the projects alon
   const after = content.readMenu(commits[branches['staging']].files[content.MENU]).find(i => i.path === '/projects');
   assert.deepEqual(after, { ...before, columns: 5 });
   assert.ok((await call('set_grid_width', { columns: 0 })).isError);
+});
+
+const grid = () => content.projectsOf(content.readMenu(commits[branches['staging']].files[content.MENU])).children;
+
+test('projects can be reordered, hidden and brought back, and none is lost by accident', async () => {
+  const before = content.projectsOf(content.readMenu(siteFiles[content.MENU])).children;
+  const all = before.map(c => c.page);
+  assert.match((await call('arrange_projects', { order: all.slice(1) })).content[0].text, new RegExp(`Missing: ${all[0]}`));
+  assert.ok((await call('arrange_projects', { order: ['about', ...all] })).isError, 'only projects go in the grid');
+  assert.equal(branches['staging'], undefined);
+
+  const order = ['arca', ...all.filter(p => p !== 'arca' && p !== 'ovo')];
+  assert.match((await call('arrange_projects', { order, hide: ['ovo'] })).content[0].text, /Hidden: ovo/);
+  assert.deepEqual(grid().map(c => c.page), order);
+  assert.equal(draft('ovo'), siteFiles[`${content.PAGES}/ovo.md`], 'the page itself stays');
+  const listed = JSON.parse((await call('list_pages')).content[0].text).pages;
+  assert.equal(listed.find(p => p.page === 'arca').place_in_grid, 1);
+  assert.equal(listed.find(p => p.page === 'ovo').place_in_grid, 'hidden');
+
+  await call('arrange_projects', { order: all });
+  assert.deepEqual(grid(), before);
+});
+
+test('renaming a project changes its page and the grid', async () => {
+  await call('rename_project', { page: 'ovo', title: 'Ovo Wines' });
+  assert.equal(content.readPage(draft('ovo')).fm.title, 'Ovo Wines');
+  assert.equal(grid().find(c => c.page === 'ovo').title, 'Ovo Wines');
+  assert.ok((await call('rename_project', { page: 'about', title: 'x' })).isError);
+});
+
+test('text can be added to a page that has none, but not where it wouldn\'t show', async () => {
+  await call('create_project', { title: 'Empty' });
+  await call('add_text', { page: 'empty', credits: ['Client: <A>'], paragraphs: ['One'] });
+  await call('add_text', { page: 'empty', paragraphs: ['Two'] });
+  assert.equal(content.readPage(draft('empty')).body, '<div class="theme-meta-text">Client: &lt;A&gt;</div>\n<p>One</p>\n<p>Two</p>\n');
+  for (const bad of [{ page: 'empty', credits: ['Again'] }, { page: 'eat-drink', paragraphs: ['x'] }, { page: 'about', credits: ['x'] }, { page: 'empty' }])
+    assert.ok((await call('add_text', bad)).isError, JSON.stringify(bad));
+});
+
+test('one page can go back to the live or an earlier version, leaving other changes', async () => {
+  const ovo = siteFiles[`${content.PAGES}/ovo.md`];
+  for (const src of content.photosOf(content.readPage(ovo).fm).map(p => p.src)) {
+    const key = src.replace(/^.*\/uploads\//, 'uploads/').replace(/^(\d{4}\/)/, 'uploads/$1');
+    bucket.set(key, { key, bytes: jpeg(), uploaded: new Date() });
+  }
+  const moved = ovo.replaceAll('https://krescentcarasso.com/wp-content/uploads/', 'https://photos.test/uploads/');
+  commits.base.files[`${content.PAGES}/ovo.md`] = moved;
+
+  await call('rename_project', { page: 'arca', title: 'Arca 2' });
+  await call('rename_project', { page: 'ovo', title: 'Ovo 2' });
+  assert.match((await call('restore_page', { page: 'ovo' })).content[0].text, /title changed too/);
+  assert.equal(draft('ovo'), moved);
+  assert.match(draft('arca'), /Arca 2/, 'the other page keeps its change');
+  await call('restore_page', { page: 'projects-grid' });
+  assert.equal(commits[branches['staging']].files[content.MENU], siteFiles[content.MENU]);
+
+  // An earlier version, once something newer is live.
+  const newer = 'b'.repeat(40);
+  commits[newer] = { files: { ...commits.base.files, [`${content.PAGES}/ovo.md`]: moved.replace('title: Ovo', 'title: Newer') }, parents: ['a'.repeat(40)], message: 'newer' };
+  commits['a'.repeat(40)] = { files: commits.base.files };
+  branches = { live: newer };
+  const versions = JSON.parse((await call('page_history', { page: 'ovo' })).content[0].text);
+  assert.deepEqual(versions.map(v => v.version[0]), ['b', 'a']);
+  assert.ok((await call('restore_page', { page: 'ovo', version: 'c'.repeat(40) })).isError, 'a version from elsewhere is refused');
+  assert.ok(!(await call('restore_page', { page: 'ovo', version: 'a'.repeat(40) })).isError);
+  assert.equal(draft('ovo'), moved);
 });
 
 test('publishing puts exactly the reviewed version live', async () => {

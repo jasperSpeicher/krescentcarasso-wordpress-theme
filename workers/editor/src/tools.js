@@ -79,10 +79,11 @@ export function createServer(env, origin) {
 
   tool('list_pages', 'List pages', 'Lists every page on the site, including any unpublished changes on staging.', {}, true, async () => {
     const ref = await git.current();
+    const grid = (content.projectsOf(content.readMenu(await git.read(content.MENU, ref))).children ?? []).map(c => c.page);
     const names = (await git.list(content.PAGES, ref)).filter(n => n.endsWith('.md')).map(n => n.slice(0, -3));
     const pages = await Promise.all(names.map(async slug => {
       const { fm } = await load(slug, ref);
-      return { page: slug, title: fm.title, type: fm.kind, photos: content.rowsOf(fm).flat().length };
+      return { page: slug, title: fm.title, type: fm.kind, photos: content.rowsOf(fm).flat().length, ...(fm.kind === 'project' && { place_in_grid: grid.indexOf(slug) + 1 || 'hidden' }) };
     }));
     return text(JSON.stringify({ unpublished_changes: !!(await git.draftSha()), pages }));
   });
@@ -174,7 +175,7 @@ export function createServer(env, origin) {
     const base = await git.current();
     if ((await git.read(content.pagePath(slug), base)) !== null) throw new EditError(`There's already a page called "${slug}".`);
     const menu = content.readMenu(await git.read(content.MENU, base));
-    const projects = menu.find(item => item.path === '/projects');
+    const projects = content.projectsOf(menu);
     projects.children = [{ title, page: slug }, ...(projects.children ?? [])];
     await git.save(base, {
       [content.pagePath(slug)]: content.writePage({ fm: { title, kind: 'project' }, body: content.projectBody(credits, paragraphs) }),
@@ -183,12 +184,89 @@ export function createServer(env, origin) {
     return saved(slug, 'project', ` The page is called "${slug}".`);
   });
 
+  tool('add_text', 'Add text', 'Adds paragraphs to the end of a page, or credits to a project that has none, on staging. Works on a page with no text yet. Plain text only.', {
+    page: z.string().max(80),
+    credits: z.array(z.string().min(1).max(200)).max(6).default([]).describe('Lines such as "Client: Arca Restaurant" and "Roles: Photography"'),
+    paragraphs: z.array(z.string().min(1).max(5000)).max(20).default([]),
+  }, false, async ({ page, credits, paragraphs }) => {
+    if (!credits.length && !paragraphs.length) throw new EditError('Say what text to add.');
+    return edit(page, 'text', before => ({ page: { fm: before.fm, body: content.addText(before, credits, paragraphs) } }));
+  });
+
+  tool('arrange_projects', 'Arrange the projects grid', 'Reorders the Projects grid, and hides projects or brings hidden ones back, on staging. A hidden project keeps its page, which still opens at its own address. Start from list_pages.', {
+    order: z.array(z.string().max(80)).min(1).max(100).describe('Every project to show, first to last'),
+    hide: z.array(z.string().max(80)).max(100).default([]).describe('Projects to take out of the grid, only if she asked'),
+  }, false, async ({ order, hide }) => {
+    const base = await git.current();
+    const menu = content.readMenu(await git.read(content.MENU, base));
+    const titles = new Map(await Promise.all([...order, ...hide].map(async slug => {
+      const { fm } = await load(slug, base);
+      if (fm.kind !== 'project') throw new EditError(`"${slug}" isn't a project.`);
+      return [slug, fm.title];
+    })));
+    content.arrangeGrid(menu, order, hide, slug => titles.get(slug));
+    await git.save(base, { [content.MENU]: content.writeMenu(menu) }, 'content(menu): arrange projects');
+    return saved('projects', 'page', hide.length ? ` Hidden: ${hide.join(', ')}. Their pages still open for anyone with the address.` : '');
+  });
+
+  tool('rename_project', 'Rename a project', 'Changes a project\'s title on its page and in the Projects grid, on staging. Its web address stays the same.', {
+    page: z.string().max(80),
+    title: z.string().min(1).max(120),
+  }, false, async ({ page: slug, title }) => {
+    const base = await git.current();
+    const page = await load(slug, base);
+    if (page.fm.kind !== 'project') throw new EditError(`"${slug}" isn't a project.`);
+    const menu = content.readMenu(await git.read(content.MENU, base));
+    const entry = content.projectsOf(menu).children?.find(c => c.page === slug);
+    if (entry) entry.title = title;
+    page.fm.title = title;
+    await git.save(base, {
+      [content.pagePath(slug)]: content.writePage(page),
+      ...(entry && { [content.MENU]: content.writeMenu(menu) }),
+    }, `content(${slug}): rename`);
+    return saved(slug, 'project');
+  });
+
+  // "projects-grid" stands for the menu file, which holds the grid's order and width.
+  const GRID = 'projects-grid';
+  const fileFor = page => (page === GRID ? content.MENU : content.pagePath(page));
+
+  tool('page_history', 'See earlier versions', `Lists the versions of a page that have been on the live site, newest first. Use "${GRID}" for the Projects grid.`,
+    { page: z.string().max(80) }, true, async ({ page }) => text(JSON.stringify(await git.history(fileFor(page)))));
+
+  tool('restore_page', 'Undo changes to a page', `Puts one page back to how it is on the live site, or to an earlier version, on staging. Other pages keep their changes. Use "${GRID}" for the Projects grid's order, titles and width.`, {
+    page: z.string().max(80),
+    version: z.string().regex(/^[0-9a-f]{40}$/).optional().describe('From page_history. Left out, it goes back to the live site\'s version.'),
+  }, false, async ({ page, version }) => {
+    const path = fileFor(page);
+    // Only versions that were really on this site: GitHub would also open other people's copies.
+    if (version && !(await git.history(path)).some(v => v.version === version)) throw new EditError('That isn\'t one of this page\'s versions. Use page_history to see them.');
+    const base = await git.current();
+    const old = (await git.read(path, version ?? await git.live()))
+      ?.replaceAll('https://krescentcarasso.com/wp-content/uploads/', `${env.PHOTO_BASE_URL}uploads/`); // where the photos were before they moved
+    if (!old) throw new EditError('That page isn\'t on the live site yet, so there\'s nothing to go back to. She can hide it, or discard everything on the review page.');
+    const now = await git.read(path, base);
+    if (old === now) return text('It already matches that version, so nothing was changed.');
+    let note = '';
+    if (page === GRID) {
+      const pagesIn = file => (content.projectsOf(content.readMenu(file)).children ?? []).map(c => c.page);
+      const gone = pagesIn(now ?? old).filter(p => !pagesIn(old).includes(p));
+      if (gone.length) note = ` No longer in the grid, so tell her which: ${gone.join(', ')}.`;
+    } else {
+      const { fm } = content.readPage(old);
+      await Promise.all(content.photosOf(fm).map(p => checkPhoto(env, p.src)));
+      if (fm.title !== content.readPage(now ?? old).fm.title) note = ' Its title changed too, but not in the Projects grid. Use rename_project to match them.';
+    }
+    await git.save(base, { [path]: old }, `content(${page}): restore ${version ? version.slice(0, 7) : 'the live version'}`);
+    return page === GRID ? saved('projects', 'page', note) : saved(page, content.readPage(old).fm.kind, note);
+  });
+
   tool('set_grid_width', 'Set the projects grid width', 'Changes how many projects sit side by side in the Projects grid on computers, on staging. It is 4 unless changed; phones always show 2.', {
     columns: z.number().int().min(2).max(6),
   }, false, async ({ columns }) => {
     const base = await git.current();
     const menu = content.readMenu(await git.read(content.MENU, base));
-    const projects = menu.find(item => item.path === '/projects');
+    const projects = content.projectsOf(menu);
     projects.columns = columns;
     await git.save(base, { [content.MENU]: content.writeMenu(menu) }, `content(menu): projects grid ${columns} across`);
     const last = projects.children.length % columns;
