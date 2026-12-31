@@ -13,16 +13,16 @@ export class MenuComponent {
   private router = inject(Router);
   items = SITE.menu;
 
-  /** First url segment, which is what opened the image grid on the old site. */
-  private segment = signal(this.firstSegment(this.router.url));
-  activeParent = computed(() => this.segment());
-  gridOpen = computed(() => this.items.some(p => p.slug === this.segment() && !!p.children?.length));
+  /** The image grid opens at the parent's own address only, never on its children's pages. */
+  private path = signal(this.pathOf(this.router.url));
+  activeParent = computed(() => this.items.find(p => p.path === this.path() && p.children?.length)?.slug);
+  gridOpen = computed(() => !!this.activeParent());
 
   constructor() {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(e =>
-      this.segment.set(this.firstSegment((e as NavigationEnd).urlAfterRedirects))
+      this.path.set(this.pathOf((e as NavigationEnd).urlAfterRedirects))
     );
   }
 
-  private firstSegment(url: string) { return url.split('/').filter(Boolean)[0] ?? ''; }
+  private pathOf(url: string) { return url.replace(/[?#].*$/, '').replace(/(.)\/$/, '$1'); }
 }
