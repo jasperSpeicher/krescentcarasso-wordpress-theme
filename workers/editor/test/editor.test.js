@@ -22,6 +22,8 @@ const siteFiles = Object.fromEntries([
 let commits, branches, bucket, env, resized;
 const json = (body, status = 200) => Response.json(body, { status });
 
+const contains = (sha, old) => sha === old || !!commits[sha]?.parents?.some(p => contains(p, old));
+
 function fakeGitHub(method, path, body) {
   let m;
   if ((m = path.match(/^\/git\/ref\/heads\/(.+)$/))) return branches[m[1]] ? json({ object: { sha: branches[m[1]] } }) : json({}, 404);
@@ -39,18 +41,19 @@ function fakeGitHub(method, path, body) {
   }
   if (path === '/git/commits') {
     const sha = `c${Object.keys(commits).length}`;
-    commits[sha] = { files: commits[body.tree].files, message: body.message };
+    commits[sha] = { files: commits[body.tree].files, message: body.message, parents: body.parents };
     return json({ sha });
   }
   if (path === '/git/refs') { branches[body.ref.replace('refs/heads/', '')] = body.sha; return json({}); }
   if ((m = path.match(/^\/git\/refs\/heads\/(.+)$/))) {
     if (method === 'DELETE') { delete branches[m[1]]; return new Response(null, { status: 204 }); }
+    if (!body.force && !contains(body.sha, branches[m[1]])) return json({}, 422);
     branches[m[1]] = body.sha;
     return json({});
   }
   if ((m = path.match(/^\/compare\/(.+)\.\.\.(.+)$/))) {
     const [a, b] = [commits[branches[m[1]]].files, commits[m[2]].files];
-    return json({ files: Object.keys(b).filter(f => a[f] !== b[f]).map(f => ({ filename: f, status: f in a ? 'modified' : 'added', patch: b[f] })) });
+    return json({ ahead_by: contains(branches[m[1]], m[2]) ? 0 : 1, files: Object.keys(b).filter(f => a[f] !== b[f]).map(f => ({ filename: f, status: f in a ? 'modified' : 'added', patch: b[f] })) });
   }
   if (path === '/merges') { branches[body.base] = body.head; return json({}); }
   throw new Error(`unexpected ${method} ${path}`);
@@ -285,7 +288,19 @@ test('publishing puts exactly the reviewed version live', async () => {
   const latest = branches['staging'];
   assert.equal((await post('/publish', { sha: latest })).status, 200);
   assert.equal(branches.live, latest);
-  assert.equal(branches['staging'], undefined);
+  assert.equal(branches['staging'], branches.live);
+  assert.match(await (await request('/review')).text(), /Nothing to review/);
+});
+
+test('a staging site older than the live one is not a draft, and edits start from live', async () => {
+  const about = `${content.PAGES}/about.md`;
+  branches['staging'] = 'base';
+  commits.newer = { parents: ['base'], files: { ...siteFiles, [about]: siteFiles[about].replace('Bay Area-based', 'newer') } };
+  branches.live = 'newer';
+  assert.match(await (await request('/review')).text(), /Nothing to review/);
+  await call('edit_text', { page: 'about', find: 'newer', replace_with: 'newest' });
+  assert.deepEqual(commits[branches['staging']].parents, ['newer']);
+  assert.match(draft('about'), /newest/);
 });
 
 test('a draft that touches code can\'t be published', async () => {
@@ -298,7 +313,7 @@ test('a draft that touches code can\'t be published', async () => {
 test('discarding leaves the live site alone', async () => {
   await call('edit_text', { page: 'about', find: 'Bay Area-based', replace_with: 'x' });
   assert.equal((await post('/discard', { sha: branches['staging'] })).status, 200);
-  assert.deepEqual(branches, { live: 'base' });
+  assert.deepEqual(branches, { live: 'base', staging: 'base' });
 });
 
 test('the review page escapes draft content', async () => {

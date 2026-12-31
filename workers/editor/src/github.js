@@ -2,8 +2,9 @@
 
 import { EditError, isWritable } from './content.js';
 
-// Staging starts from the live site at the first change and is removed once
-// published or discarded, so it never drifts from what's live.
+// Staging goes back to matching the live site once published or discarded, so
+// its address never shows an old version. It only counts as a draft while it
+// has changes the live site doesn't.
 export const DRAFT = 'staging';
 
 export function github(env) {
@@ -36,13 +37,21 @@ export function github(env) {
     return files.map(f => ({ path: f.filename, status: f.status, patch: f.patch ?? '' }));
   };
 
+  const draftSha = async () => {
+    const sha = await head(DRAFT);
+    return sha && (await call('GET', `/compare/${env.LIVE_BRANCH}...${sha}`)).ahead_by ? sha : null;
+  };
+
+  const matchLive = async force =>
+    call('PATCH', `/git/refs/heads/${DRAFT}`, { sha: await head(env.LIVE_BRANCH), force });
+
   return {
     changes,
-    draftSha: () => head(DRAFT),
+    draftSha,
 
     // What the chat should see: the draft if there is one, otherwise the live site.
     async current() {
-      return (await head(DRAFT)) ?? (await head(env.LIVE_BRANCH));
+      return (await draftSha()) ?? (await head(env.LIVE_BRANCH));
     },
 
     async read(path, ref) {
@@ -84,12 +93,13 @@ export function github(env) {
         if (e.status === 409) throw new EditError('The same page was changed somewhere else in the meantime. Ask Jasper to help combine them.');
         throw e;
       }
-      if ((await head(DRAFT)) === sha) await call('DELETE', `/git/refs/heads/${DRAFT}`);
+      // Refused if a newer change arrived meanwhile, which then stays as the draft.
+      await matchLive(false).catch(e => { if (e.status !== 422) throw e; });
     },
 
     async discard(sha) {
       if ((await head(DRAFT)) !== sha) throw new EditError('The draft has changed since you opened this page. Please review it again.');
-      await call('DELETE', `/git/refs/heads/${DRAFT}`);
+      await matchLive(true);
     },
   };
 }
