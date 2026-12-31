@@ -51,7 +51,7 @@ export async function saveChatPhoto(env, { download_url, file_name }) {
       throw new EditError('That file couldn\'t be read as a photo.');
     }
   };
-  const full = await jpeg(original, 3000, 67);
+  const full = await jpeg(original, 3000, 75);
   return store(env, file_name ?? '', full, await jpeg(full, 480, 75));
 }
 
