@@ -38,12 +38,18 @@ export class PageComponent {
     return r.length > 1 && r[r.length - 1].length < r[0].length;
   });
 
-  lightboxIndex = signal<number | null>(null);
+  /** The hero stays transparent until its photo has loaded, then fades in. */
+  heroLoaded = signal(false);
 
   constructor() {
     effect(() => {
       const page = this.page();
-      this.lightboxIndex.set(null);
+      this.heroLoaded.set(false);
+      if (page?.hero && typeof Image !== 'undefined') {
+        const preload = new Image();
+        preload.onload = () => { if (this.page() === page) this.heroLoaded.set(true); };
+        preload.src = page.hero.url;
+      }
       if (page) this.seo.setForPage(page);
       else this.seo.setNotFound();
     });
@@ -69,9 +75,5 @@ export class PageComponent {
    */
   alt(image: Img) {
     return image.alt.trim() || `${this.page()?.title} — food photography by Krescent Carasso`;
-  }
-
-  openLightbox(image: Img) {
-    this.lightboxIndex.set(this.allImages().findIndex(i => i.url === image.url));
   }
 }

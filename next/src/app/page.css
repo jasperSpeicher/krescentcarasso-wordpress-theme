@@ -35,10 +35,13 @@
   background-position-y: center;
   background-color: #777;
   opacity: 0;
-  transition: opacity 800ms ease;
 }
 .theme-hero--cropped .theme-hero__image--loaded {
-  opacity: 1;
+  animation: hero-in 800ms ease both;
+}
+@keyframes hero-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .theme-hero .theme-hero__image::before {
   content: " ";

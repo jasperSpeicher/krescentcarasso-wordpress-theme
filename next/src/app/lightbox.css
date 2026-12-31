@@ -1,14 +1,26 @@
-.lightbox {
+/* Ported from common/lightbox.css. */
+.lightbox__backdrop {
   position: fixed; inset: 0; z-index: 100;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(255, 255, 255, .97);
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
 }
-.lightbox img { max-width: 92vw; max-height: 92vh; display: block; }
-.lightbox button {
-  position: absolute; background: none; border: 0; cursor: pointer;
-  color: #646464; font-size: 2rem; line-height: 1; padding: 1rem;
+.lightbox__backdrop--visible { opacity: 1; pointer-events: auto; }
+.lightbox__photo { position: fixed; z-index: 101; background-size: cover; background-position: center; }
+.lightbox__photo--growing { transition: top 800ms, left 800ms, width 800ms, height 800ms; }
+.lightbox__photo img { display: block; width: 100%; height: auto; }
+.lightbox__backdrop button { position: fixed; background: none; border: none; cursor: pointer; }
+.lightbox__close { top: 20px; right: 25px; font-size: 40px; color: #666; }
+.lightbox__close:hover { color: #000; }
+.lightbox__previous, .lightbox__next { top: 50%; width: 50px; height: 72px; }
+.lightbox__previous { left: 50px; }
+.lightbox__next { right: 50px; }
+.lightbox__backdrop svg { display: block; width: 100%; height: auto; }
+.lightbox__backdrop button:focus-visible { outline: 1px solid #646464; }
+
+@media (max-width: 1121px) {
+  .lightbox__previous, .lightbox__next { width: 30px; height: 34px; }
+  .lightbox__previous { left: 5px; }
+  .lightbox__next { right: 5px; }
 }
-.lightbox__close { top: 0; right: 0; font-size: 1.25rem; }
-.lightbox__previous { left: 0; }
-.lightbox__next { right: 0; }
-.lightbox button:focus-visible { outline: 1px solid #646464; }
