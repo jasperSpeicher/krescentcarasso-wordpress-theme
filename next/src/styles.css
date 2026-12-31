@@ -18,6 +18,17 @@ html {
   font-size: 16px;
   overflow-y: scroll;
 }
+html {
+  transition: opacity 1s ease;
+  animation: page-in 1s ease;
+}
+html.scrolling {
+  transition: none;
+  opacity: 0.25;
+}
+@keyframes page-in {
+  from { opacity: 0.25; }
+}
 
 .container-fluid {
   position: relative;

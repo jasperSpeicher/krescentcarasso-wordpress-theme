@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SITE, Img } from './content';
@@ -42,9 +42,13 @@ export class PageComponent {
   heroLoaded = signal(false);
 
   constructor() {
+    // The first page fades in from the stylesheet, before any script has run.
+    let firstLoad = !inject(Router).navigated;
     effect(() => {
       const page = this.page();
       this.heroLoaded.set(false);
+      if (!firstLoad) this.scrollToTop();
+      firstLoad = false;
       if (page?.hero && typeof Image !== 'undefined') {
         const preload = new Image();
         preload.onload = () => { if (this.page() === page) this.heroLoaded.set(true); };
@@ -53,6 +57,16 @@ export class PageComponent {
       if (page) this.seo.setForPage(page);
       else this.seo.setNotFound();
     });
+  }
+
+  /** Jumps to the top with the page dimmed; the stylesheet then fades it back up. */
+  scrollToTop() {
+    if (typeof document === 'undefined') return;
+    const html = document.documentElement;
+    html.classList.add('scrolling');
+    html.scrollTop = 0;
+    getComputedStyle(html).opacity; // apply the dimmed state before removing it
+    html.classList.remove('scrolling');
   }
 
   pairs(row: Img[]) {

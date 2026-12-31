@@ -4,7 +4,7 @@
       @for (parent of items; track parent.slug) {
         <li class="theme-menu__item {{ parent.slug }}">
           <a class="page-link" [routerLink]="parent.path"
-             routerLinkActive="active">{{ parent.title }}</a>
+             routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ parent.title }}</a>
         </li>
       }
     </ul>
