@@ -70,7 +70,7 @@ ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<button class="
 ${selecting ? `<button class="heart" type="button" aria-pressed="${!!p.picked}" aria-label="Pick photo ${i + 1}"${g.sent_at ? ' disabled' : ''}>${HEART}</button>` : ''}</figure>`).join('\n');
 
   const bar = !selecting || !photos.length ? '' : `<div class="bar" id="bar"><p role="status" id="count"></p>${g.sent_at
-    ? `<form method="post" action="${base}/change"><button>Change my picks</button></form>`
+    ? `<form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
     : `<button type="button" id="only" aria-pressed="false">Show my picks</button><form method="post" action="${base}/send" id="send"><button class="main">Send my picks</button></form>`}</div>`;
 
   return page(g.name, `<header><h1>${esc(g.name)}</h1>${g.message ? `<p>${esc(g.message)}</p>` : ''}${intro}${g.expires_on ? `<p>Available until ${day(g.expires_on)}.</p>` : ''}${downloads}</header>
@@ -79,7 +79,9 @@ ${selecting ? `<button class="heart" type="button" aria-pressed="${!!p.picked}" 
 <button type="button" class="close" id="close" aria-label="Close">×</button>
 <button type="button" class="prev" id="prev" aria-label="Previous photo">‹</button><button type="button" class="next" id="next" aria-label="Next photo">›</button>
 <div class="under"><span id="name"></span>${selecting
-    ? `<button type="button" class="heart" id="bigheart" aria-label="Pick this photo"${g.sent_at ? ' disabled' : ''}>${HEART}</button><input id="note" maxlength="1000" placeholder="Add a note for Krescent" aria-label="Note for Krescent"${g.sent_at ? ' readonly' : ''}>`
+    ? `<button type="button" class="heart" id="bigheart" aria-label="Pick this photo"${g.sent_at ? ' disabled' : ''}>${HEART}</button>${g.sent_at
+      ? `<span id="sentnote"></span><form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
+      : '<input id="note" maxlength="1000" placeholder="Add a note for Krescent" aria-label="Note for Krescent">'}`
     : downloader ? '<a class="button" id="one">Download</a>' : ''}</div><p class="error" id="problem" role="alert"></p></dialog>
 <p id="toast" class="toast" role="alert" hidden></p>`, {
     status: error ? 403 : 200,
@@ -163,7 +165,9 @@ function show(i){
   $('problem').textContent='';
   $('big').src=G.base+'/large/'+f.dataset.id;$('big').alt=f.dataset.name;
   $('name').textContent=f.dataset.name;
-  if($('note')){$('note').value=f.dataset.note;$('bigheart').setAttribute('aria-pressed',isPicked(f))}
+  if($('note'))$('note').value=f.dataset.note;
+  if($('sentnote'))$('sentnote').textContent=f.dataset.note&&'Your note: '+f.dataset.note;
+  $('bigheart')?.setAttribute('aria-pressed',isPicked(f));
   if($('one'))$('one').href=G.base+'/original/'+f.dataset.id;
   if(!view.open)view.showModal();
 }
