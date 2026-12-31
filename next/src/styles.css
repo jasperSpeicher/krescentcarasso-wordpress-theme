@@ -30,6 +30,9 @@ html.scrolling {
   from { opacity: 0.25; }
 }
 
+/* Descriptions are for search engines and screen readers, not for show while a photo loads. */
+img { color: transparent; }
+
 .container-fluid {
   position: relative;
   margin-left: auto;
