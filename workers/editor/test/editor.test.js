@@ -89,7 +89,6 @@ beforeEach(() => {
       if (url.endsWith('/gone')) return new Response(null, { status: 404 });
       return new Response(url.endsWith('/huge') ? jpeg(21 * 1024 * 1024) : url.endsWith('/text') ? 'hello' : jpeg());
     }
-    if (init.method === 'HEAD') return new Response(null, { status: url.includes('missing') ? 404 : 200 });
     throw new Error(`unexpected fetch ${url}`);
   };
 });
@@ -237,8 +236,15 @@ test('chat uploads must be photos from ChatGPT, and a sensible size', async () =
   assert.equal(bucket.size, 0);
 });
 
+test('the old site\'s photos can be used on any page', async () => {
+  const key = 'uploads/2016/12/arca-52.jpg';
+  bucket.set(key, { key, bytes: jpeg(), uploaded: new Date() });
+  assert.ok(!(await call('set_photos', { page: 'ovo', banner: { url: `https://photos.test/${key}` } })).isError);
+  assert.equal((await call('recent_photos')).content.length, 1, 'but they aren\'t listed as uploads');
+});
+
 test('photos from elsewhere are refused', async () => {
-  const urls = ['https://evil.test/a.jpg', 'https://photos.test/photos/2026-01/nope-12345678.jpg', 'https://photos.test/../x.jpg',
+  const urls = ['https://evil.test/a.jpg', 'https://photos.test/photos/2026-01/nope-12345678.jpg', 'https://photos.test/../x.jpg', 'https://photos.test/uploads/2016/12/nope.jpg',
     'https://krescentcarasso.com/wp-content/uploads/2020/01/missing.jpg', 'https://krescentcarasso.com/wp-content/uploads/../../wp-login.php', 'javascript:alert(1)'];
   for (const url of urls) assert.ok((await call('set_photos', { page: 'arca', banner: { url } })).isError, url);
   assert.equal(branches['staging'], undefined);

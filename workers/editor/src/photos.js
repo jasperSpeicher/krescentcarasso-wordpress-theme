@@ -7,8 +7,7 @@ const MAX_PHOTO = 15 * 1024 * 1024;
 const MAX_THUMB = 300 * 1024;
 const MAX_CHAT_FILE = 20 * 1024 * 1024; // the most Cloudflare Images takes
 const CHATGPT_FILES = /^https:\/\/([a-z0-9-]+\.)*oaiusercontent\.com\//;
-const WORDPRESS = /^https:\/\/krescentcarasso\.com\/wp-content\/uploads\/\d{4}\/\d{2}\/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\.(jpe?g|png)$/i;
-const KEY = /^photos\/\d{4}-\d{2}\/[a-z0-9-]+\.jpg$/;
+const KEY = /^(photos\/\d{4}-\d{2}\/[a-z0-9-]+|uploads\/\d{4}\/\d{2}\/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*)\.jpg$/;
 
 const isJpeg = bytes => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 const thumbKey = key => key.replace(/^photos\//, 'thumbs/');
@@ -81,10 +80,10 @@ export async function recentPhotos(env, count) {
   }));
 }
 
-// Pages may only show photos that exist, in her bucket or on the old site.
+// Pages may only show photos that exist in the bucket: ones uploaded here, or
+// the old site's, under uploads/.
 export async function checkPhoto(env, url) {
   const key = url.startsWith(env.PHOTO_BASE_URL) ? url.slice(env.PHOTO_BASE_URL.length) : null;
   if (key && KEY.test(key) && (await env.PHOTOS.head(key))) return;
-  if (WORDPRESS.test(url) && (await fetch(url, { method: 'HEAD', redirect: 'manual' })).ok) return;
   throw new EditError(`${url} isn't one of the site's photos. Use an address from recent_photos or get_page.`);
 }
