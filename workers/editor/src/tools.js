@@ -232,9 +232,9 @@ export function createServer(env, origin) {
 
   const galleryPage = id => `${origin}/galleries/${id}`;
 
-  tool('list_client_galleries', 'List client galleries', 'Lists the private galleries made for clients, newest first, with how many photos have been picked.', {}, true, async () =>
+  tool('list_client_galleries', 'List client galleries', 'Lists the private galleries made for clients, newest first, with how many people are picking and how many have sent their picks.', {}, true, async () =>
     text(JSON.stringify((await store.listGalleries(env.CLIENT_DB)).map(g => ({
-      gallery: g.id, name: g.name, for: g.kind, state: stateOf(g), photos: g.photos, ...(g.kind === 'selects' && { picked: g.picks, limit: g.pick_limit }), last_day: g.expires_on, page: galleryPage(g.id),
+      gallery: g.id, name: g.name, for: g.kind, state: stateOf(g), photos: g.photos, ...(g.kind === 'selects' && { people_picking: g.lists, sent: g.sent, limit: g.pick_limit }), last_day: g.expires_on, page: galleryPage(g.id),
     })))));
 
   tool('create_client_gallery', 'Prepare a client gallery', 'Prepares a private gallery and gives Krescent its page, where she adds the photos and opens it. The client can\'t see anything until she does.', {
@@ -248,15 +248,18 @@ export function createServer(env, origin) {
     return text(`Prepared, and still closed. She adds photos and opens it here: ${galleryPage(id)}`);
   });
 
-  tool('client_picks', 'See a client\'s picks', 'Shows which photos a client picked, their notes, and a list to paste into Lightroom (Library Filter, Text, Filename, Contains).',
+  tool('client_picks', 'See a client\'s picks', 'Shows which photos each person picked, their notes, and a list to paste into Lightroom (Library Filter, Text, Filename, Contains).',
     { gallery: z.string().regex(/^[0-9a-f]{32}$/).describe('From list_client_galleries') }, true, async ({ gallery }) => {
       const g = await store.getGallery(env.CLIENT_DB, gallery);
       if (!g || g.kind !== 'selects') throw new EditError('There\'s no gallery of selects with that id. Use list_client_galleries.');
       const photos = await store.getPhotos(env.CLIENT_DB, gallery);
       return text(JSON.stringify({
-        name: g.name, sent: g.sent_at ?? 'not yet, so these may change', limit: g.pick_limit, photos: photos.length,
-        picked: photos.filter(p => p.picked).map(p => p.filename), notes: photos.filter(p => p.note).map(p => ({ photo: p.filename, picked: !!p.picked, note: p.note })),
-        for_lightroom: store.lightroomList(photos),
+        name: g.name, limit: g.pick_limit, photos: photos.length,
+        people: (await store.getLists(env.CLIENT_DB, gallery, photos)).map(l => ({
+          email: l.email, sent: l.sent_at ?? 'not yet, so these may change',
+          picked: l.photos.filter(p => p.picked).map(p => p.filename), notes: l.photos.filter(p => p.note).map(p => ({ photo: p.filename, picked: !!p.picked, note: p.note })),
+          for_lightroom: store.lightroomList(l.photos),
+        })),
       }));
     });
 

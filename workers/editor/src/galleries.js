@@ -9,7 +9,9 @@ const MAX_ORIGINAL = 100 * 1000 * 1000; // Cloudflare's limit for one upload
 const MAX_COPIES = 12 * 1024 * 1024;
 
 export const galleryUrl = (env, id) => `${env.CLIENT_URL}/g/${id}`;
-export const stateOf = g => (!g.is_open ? 'closed' : store.isExpired(g) ? 'expired' : g.sent_at ? 'picks sent' : 'open');
+export const stateOf = g => (!g.is_open ? 'closed' : store.isExpired(g) ? 'expired' : 'open');
+
+export const peopleOf = g => (g.lists ? `${g.lists} ${g.lists === 1 ? 'person' : 'people'} picking, ${g.sent} sent` : 'no picks yet');
 
 export async function handle(request, env, url) {
   const db = env.CLIENT_DB, bucket = env.CLIENT_PHOTOS;
@@ -29,7 +31,10 @@ export async function handle(request, env, url) {
   const home = `/galleries/${id}`;
 
   if (!post) {
-    if (!action) return show(g, await store.getPhotos(db, id, true), await store.getDownloads(db, id), galleryUrl(env, id));
+    if (!action) {
+      const photos = await store.getPhotos(db, id, true);
+      return show(g, photos, await store.getLists(db, id, photos.filter(p => p.size !== null)), await store.getDownloads(db, id), galleryUrl(env, id));
+    }
     if (action !== 'photos' || part !== 'small') return null;
     const object = await bucket.get(store.photoKey(id, photoId, 'small'));
     return object && new Response(object.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
@@ -118,7 +123,7 @@ const kindName = { selects: 'Selects to pick from', final: 'Final photos to down
 
 function list(galleries) {
   return page('Client galleries', `<h1>Client galleries</h1>
-${galleries.length ? `<ul>${galleries.map(g => `<li><a href="/galleries/${g.id}">${esc(g.name)}</a><br><small>${kindName[g.kind]}. ${g.photos} photos${g.kind === 'selects' ? `, ${g.picks} picked` : ''}. ${stateOf(g)}</small></li>`).join('')}</ul>` : '<p>None yet.</p>'}
+${galleries.length ? `<ul>${galleries.map(g => `<li><a href="/galleries/${g.id}">${esc(g.name)}</a><br><small>${kindName[g.kind]}. ${g.photos} photos${g.kind === 'selects' ? `, ${peopleOf(g)}` : ''}. ${stateOf(g)}</small></li>`).join('')}</ul>` : '<p>None yet.</p>'}
 <h2>New gallery</h2>
 <form class="wide" method="post" action="/galleries">
 <label>Client or project<input name="name" maxlength="120" required></label>
@@ -126,10 +131,9 @@ ${galleries.length ? `<ul>${galleries.map(g => `<li><a href="/galleries/${g.id}"
 <button class="main">Create</button></form>`);
 }
 
-function show(g, photos, downloads, link) {
+function show(g, photos, lists, downloads, link) {
   const ready = photos.filter(p => p.size !== null);
-  const picks = ready.filter(p => p.picked);
-  const noted = ready.filter(p => p.note);
+  const pickedBy = p => lists.filter(l => l.photos.find(x => x.id === p.id)?.picked).map(l => l.email.split('@')[0]).join(', ');
   const base = `/galleries/${g.id}`;
   const secret = (field, label, help) => `<label>${label}<input name="${field}" maxlength="200" autocomplete="off" placeholder="${g[field] ? 'Set. Type a new one to change it' : 'None'}"></label><small>${help}</small>
 ${g[field] ? `<label class="check"><input type="checkbox" name="no_${field}" value="1"> Take the ${field === 'pin' ? 'PIN' : 'password'} off</label>` : ''}`;
@@ -138,16 +142,18 @@ ${g[field] ? `<label class="check"><input type="checkbox" name="no_${field}" val
 ${g.is_open ? `<label class="link">Link for the client<input id="link" readonly value="${esc(link)}"></label><button type="button" id="copy">Copy link</button> <a class="button" href="${esc(link)}" target="_blank" rel="noopener">See it as the client does</a>` : '<p>The client can\'t see it until you open it. Then you\'ll get the link to send.</p>'}
 <form method="post" action="${base}/${g.is_open ? 'close' : 'open'}"><button class="${g.is_open ? '' : 'main'}"${g.is_open || ready.length ? '' : ' disabled'}>${g.is_open ? 'Close the gallery' : 'Open the gallery'}</button></form>
 
-${g.kind === 'selects' && (picks.length || noted.length) ? `<h2>Picks${g.sent_at ? `, sent ${when(g.sent_at)}` : ' so far, not sent yet'}</h2>
-<p>${picks.length} of ${ready.length}. To find them in Lightroom, copy this list, then use Library Filter, Text, Filename, Contains.</p>
-<textarea id="names" readonly rows="4" aria-label="Picked file names">${esc(store.lightroomList(ready))}</textarea>
-${noted.length ? `<h3>Notes</h3><ul>${noted.map(p => `<li>${esc(p.filename)}${p.picked ? '' : ' (not picked)'}: ${esc(p.note)}</li>`).join('')}</ul>` : ''}` : ''}
+${lists.length ? `<h2>Picks</h2><p>To find someone's picks in Lightroom, copy their list, then use Library Filter, Text, Filename, Contains.</p>` : ''}${lists.map(l => {
+    const picks = l.photos.filter(p => p.picked), noted = l.photos.filter(p => p.note);
+    return `<h3>${esc(l.email)}</h3><p>${picks.length} of ${ready.length}, ${l.sent_at ? `sent ${when(l.sent_at)}` : 'not sent yet'}.</p>
+${picks.length ? `<textarea class="names" readonly rows="3" aria-label="File names picked by ${esc(l.email)}">${esc(store.lightroomList(l.photos))}</textarea>` : ''}
+${noted.length ? `<ul>${noted.map(p => `<li>${esc(p.filename)}${p.picked ? '' : ' (not picked)'}: ${esc(p.note)}</li>`).join('')}</ul>` : ''}`;
+  }).join('')}
 ${g.kind === 'final' && downloads.length ? `<h2>Downloads</h2><ul>${downloads.map(d => `<li>${esc(d.what)}<br><small>${esc(d.email)}, ${when(d.at)}</small></li>`).join('')}</ul>` : ''}
 
 <h2>Photos</h2>
 <label class="drop" id="drop"><input type="file" id="pick" accept="image/*" multiple>Drop photos here, or choose them</label>
 <p id="progress" role="status"></p><ul id="failed"></ul>
-<div class="thumbs">${photos.map(p => `<figure><img src="${base}/photos/${p.id}/small" alt="" loading="lazy" width="${p.width}" height="${p.height}"><figcaption>${p.picked ? '♥ ' : ''}${esc(p.filename)}${p.size === null ? ' <strong>Didn\'t finish uploading. Remove it and add it again.</strong>' : ''}</figcaption><form method="post" action="${base}/photos/${p.id}/remove" data-ask="Remove ${esc(p.filename)}?"><button class="small">Remove</button></form></figure>`).join('')}</div>
+<div class="thumbs">${photos.map(p => `<figure><img src="${base}/photos/${p.id}/small" alt="" loading="lazy" width="${p.width}" height="${p.height}"><figcaption>${esc(p.filename)}${pickedBy(p) ? `<br>♥ ${esc(pickedBy(p))}` : ''}${p.size === null ? ' <strong>Didn\'t finish uploading. Remove it and add it again.</strong>' : ''}</figcaption><form method="post" action="${base}/photos/${p.id}/remove" data-ask="Remove ${esc(p.filename)}?"><button class="small">Remove</button></form></figure>`).join('')}</div>
 
 <h2>Settings</h2>
 <form class="wide" method="post" action="${base}/settings">
@@ -166,7 +172,7 @@ const SCRIPT = `
 const $=id=>document.getElementById(id);
 for(const f of document.querySelectorAll('form[data-ask]'))f.addEventListener('submit',e=>{if(!confirm(f.dataset.ask))e.preventDefault()});
 $('copy')?.addEventListener('click',async()=>{await navigator.clipboard.writeText($('link').value);$('copy').textContent='Copied'});
-$('names')?.addEventListener('focus',e=>e.target.select());
+for(const n of document.querySelectorAll('.names'))n.addEventListener('focus',()=>n.select());
 const table=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 function crc32(bytes){let c=0xffffffff;for(let i=0;i<bytes.length;i++)c=table[(c^bytes[i])&255]^(c>>>8);return(c^0xffffffff)>>>0}
 function draw(bitmap,max,quality){

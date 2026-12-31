@@ -385,7 +385,7 @@ test('one page can go back to the live or an earlier version, leaving other chan
 
 test('the chat prepares a client gallery but can\'t open it, and reads the picks', async () => {
   const db = new DatabaseSync(':memory:');
-  db.exec(fs.readFileSync(new URL('../../clients/migrations/0001_galleries.sql', import.meta.url), 'utf8'));
+  for (const f of ['0001_galleries', '0002_lists']) db.exec(fs.readFileSync(new URL(`../../clients/migrations/${f}.sql`, import.meta.url), 'utf8'));
   const bound = (sql, args) => ({ bind: (...a) => bound(sql, a), first: async () => db.prepare(sql).get(...args) ?? null, all: async () => ({ results: db.prepare(sql).all(...args) }), run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }) });
   env.CLIENT_DB = { prepare: sql => bound(sql, []) };
 
@@ -393,11 +393,13 @@ test('the chat prepares a client gallery but can\'t open it, and reads the picks
   const [listed] = JSON.parse((await call('list_client_galleries')).content[0].text);
   assert.equal(listed.state, 'closed');
   assert.equal(listed.limit, 20);
-  const add = (filename, picked, note) => db.prepare('INSERT INTO photos (id, gallery_id, position, filename, width, height, size, picked, note) VALUES (?, ?, 1, ?, 3, 2, 0, ?, ?)').run(filename, listed.gallery, filename, picked, note);
-  add('DSCF1.jpg', 1, 'crop?'); add('DSCF2.jpg', 0, '');
-  const picks = JSON.parse((await call('client_picks', { gallery: listed.gallery })).content[0].text);
-  assert.deepEqual(picks.picked, ['DSCF1.jpg']);
-  assert.equal(picks.for_lightroom, 'DSCF1');
+  for (const f of ['DSCF1.jpg', 'DSCF2.jpg']) db.prepare('INSERT INTO photos (id, gallery_id, position, filename, width, height, size) VALUES (?, ?, 1, ?, 3, 2, 0)').run(f, listed.gallery, f);
+  for (const [email, photo] of [['a@b.co', 'DSCF1.jpg'], ['c@d.co', 'DSCF2.jpg']]) {
+    db.prepare('INSERT INTO lists (gallery_id, email, created_at) VALUES (?, ?, ?)').run(listed.gallery, email, email);
+    db.prepare('INSERT INTO picks (gallery_id, photo_id, email, picked, note) VALUES (?, ?, ?, 1, ?)').run(listed.gallery, photo, email, 'crop?');
+  }
+  const { people } = JSON.parse((await call('client_picks', { gallery: listed.gallery })).content[0].text);
+  assert.deepEqual(people.map(p => [p.email, p.picked, p.for_lightroom]), [['a@b.co', ['DSCF1.jpg'], 'DSCF1'], ['c@d.co', ['DSCF2.jpg'], 'DSCF2']]);
   assert.ok((await call('client_picks', { gallery: '0'.repeat(32) })).isError);
 
   assert.equal((await request(`/galleries/${listed.gallery}`, { aud: 'mcp' })).status, 403, 'a chat\'s sign-in can\'t reach the page that opens it');

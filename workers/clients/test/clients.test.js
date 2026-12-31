@@ -16,7 +16,7 @@ import { splitIntoParts, zip } from '../src/zip.js';
 
 const HOST = 'https://clients.test';
 const STUDIO = 'https://editor.test';
-const schema = fs.readFileSync(new URL('../migrations/0001_galleries.sql', import.meta.url), 'utf8');
+const schema = ['0001_galleries', '0002_lists'].map(f => fs.readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), 'utf8')).join('\n');
 globalThis.FixedLengthStream = class { constructor() { return new TransformStream(); } };
 
 function d1() {
@@ -81,7 +81,8 @@ async function make(kind, names, settings = {}, open = true) {
   if (open) await inStudio(`${home}/open`, {});
   return { id, home, link: `/g/${id}`, photos };
 }
-const pick = (g, i, change, options) => visit(`${g.link}/pick`, { json: { photo: g.photos[i], ...change }, ...options });
+const pick = (g, i, change, options) => visit(`${g.link}/pick`, { json: { photo: g.photos[i], ...change }, cookie: g.me, ...options });
+const join = async (g, email, fields) => cookieOf(await visit(`${g.link}/join`, { form: { email, ...fields } }));
 
 test('a gallery is invisible until opened, and again once closed, expired or deleted', async () => {
   const g = await make('selects', ['a.jpg'], {}, false);
@@ -109,6 +110,8 @@ test('a gallery is invisible until opened, and again once closed, expired or del
 
 test('a client picks up to the limit, adds notes and sends; Krescent is told', async () => {
   const g = await make('selects', ['DSCF1.jpg', 'DSCF2.JPG', 'DSCF3.jpg'], { pick_limit: 2 });
+  assert.equal((await pick(g, 0, { picked: true })).status, 403, 'not before giving an email');
+  const cookie = g.me = await join(g, 'Ana@b.co');
   assert.equal((await pick(g, 0, { picked: true })).status, 200);
   assert.equal((await pick(g, 1, { picked: true, note: 'Lovely <b>light</b>' })).status, 200);
   const third = await pick(g, 2, { picked: true });
@@ -118,38 +121,62 @@ test('a client picks up to the limit, adds notes and sends; Krescent is told', a
   await pick(g, 0, { picked: false });
   await pick(g, 2, { picked: true });
 
-  const html = await (await visit(g.link)).text();
-  assert.ok(!html.includes('<b>light'), 'notes are escaped');
-  await visit(`${g.link}/send`, { form: {} });
+  const html = await (await visit(g.link, { cookie })).text();
+  assert.ok(html.includes('Lovely') && !html.includes('<b>light'), 'notes are escaped');
+  await visit(`${g.link}/send`, { form: {}, cookie });
   await Promise.all(waiting);
   assert.equal(mail.length, 1);
   assert.match(mail[0].text, /For Lightroom:\nDSCF2, DSCF3\n/);
   assert.equal((await pick(g, 0, { picked: true })).status, 409, 'sent picks are locked');
-  await visit(`${g.link}/send`, { form: {} });
+  await visit(`${g.link}/send`, { form: {}, cookie });
   assert.equal(mail.length, 1, 'sending twice tells her once');
   assert.match(await (await inStudio(g.home)).text(), /DSCF2, DSCF3/);
-  await visit(`${g.link}/change`, { form: {} });
+  await visit(`${g.link}/change`, { form: {}, cookie });
   assert.equal((await pick(g, 2, { picked: false })).status, 200);
+});
+
+test('each person has their own list, limit and sent state', async () => {
+  const g = await make('selects', ['DSCF1.jpg', 'DSCF2.jpg'], { pick_limit: 1 });
+  const ana = await join(g, 'ana@b.co', { photo: g.photos[0], picked: '1' });
+  const ben = await join(g, 'ben@b.co');
+  assert.equal((await pick(g, 1, { picked: true, note: 'mine' }, { cookie: ben })).status, 200, 'one person\'s picks don\'t use up another\'s');
+  assert.ok(!(await (await visit(g.link, { cookie: ana })).text()).includes('mine'));
+  await visit(`${g.link}/send`, { form: {}, cookie: ana });
+  assert.equal((await pick(g, 1, { note: 'still open' }, { cookie: ben })).status, 200);
+  assert.equal((await pick(g, 0, { note: 'x' }, { cookie: ana })).status, 409);
+
+  const lists = await store.getLists(env.DB, g.id, await store.getPhotos(env.DB, g.id));
+  assert.deepEqual(lists.map(l => [l.email, !!l.sent_at, store.lightroomList(l.photos)]), [['ana@b.co', true, 'DSCF1'], ['ben@b.co', false, 'DSCF2']]);
+  assert.match(await (await inStudio(g.home)).text(), /ana@b\.co[^]*ben@b\.co/);
+  assert.match(await (await inStudio('/galleries')).text(), /2 people picking, 1 sent/);
+
+  const again = await join(g, 'ANA@b.co');
+  assert.match(await (await visit(g.link, { cookie: again })).text(), /data-picked/, 'the same email comes back to its list');
+  assert.equal((await pick(g, 0, { picked: true }, { cookie: ana.replace('ana', 'eve') })).status, 403, 'a changed cookie is refused');
+  await inStudio(`${g.home}/photos/${g.photos[0]}/remove`, {});
+  await inStudio(`${g.home}/delete`, {});
+  assert.equal((await env.DB.prepare('SELECT (SELECT COUNT(*) FROM picks) + (SELECT COUNT(*) FROM lists) AS n').first()).n, 0);
 });
 
 test('picks are kept even if the email fails, or isn\'t set up', async () => {
   for (const EMAIL of [undefined, { send: async () => { throw new Error('no'); } }]) {
     const g = await make('selects', ['a.jpg']);
     env.EMAIL = EMAIL;
+    g.me = await join(g, 'a@b.co');
     await pick(g, 0, { picked: true });
-    assert.equal((await visit(`${g.link}/send`, { form: {} })).status, 303);
+    assert.equal((await visit(`${g.link}/send`, { form: {}, cookie: g.me })).status, 303);
     await Promise.all(waiting);
-    assert.ok((await store.getGallery(env.DB, g.id)).sent_at);
+    assert.ok((await store.getList(env.DB, g.id, 'a@b.co')).sent_at);
   }
 });
 
 test('other sites can\'t pick for a client, and one gallery can\'t reach another', async () => {
   const [a, b] = [await make('selects', ['a.jpg']), await make('selects', ['b.jpg'])];
+  a.me = await join(a, 'a@b.co');
   assert.equal((await pick(a, 0, { picked: true }, { origin: 'https://evil.test' })).status, 403);
-  await visit(`${a.link}/pick`, { json: { photo: b.photos[0], picked: true, note: 'x' } });
-  const [photo] = await store.getPhotos(env.DB, b.id);
-  assert.equal(photo.picked, 0);
-  assert.equal(photo.note, '');
+  await visit(`${a.link}/pick`, { json: { photo: b.photos[0], picked: true, note: 'x' }, cookie: a.me });
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM picks').first()).n, 0);
+  assert.equal((await pick(b, 0, { picked: true }, { cookie: a.me })).status, 403, 'signing in covers one gallery');
   assert.equal((await visit(`${a.link}/small/${b.photos[0]}`)).status, 404);
 });
 

@@ -17,13 +17,18 @@ const setCookie = (g, name, value) => `${name}=${value}; Path=/g/${g.id}; Max-Ag
 const viewToken = g => store.sign(g, 'view', g.password);
 const downloadToken = (g, email) => store.sign(g, 'download', g.pin, email);
 
-async function downloaderOf(request, g) {
-  const [encoded, token] = cookie(request, 'download').split('.');
+const pickToken = (g, email) => store.sign(g, 'pick', email);
+
+// Who a signed cookie belongs to: 'download' for finals, 'picks' for selects.
+async function emailOf(request, g, name, tokenFor) {
+  const [encoded, token] = cookie(request, name).split('.');
   if (!token) return null;
   let email;
   try { email = decodeURIComponent(encoded.replace(/~/g, '.')); } catch { return null; }
-  return token === await downloadToken(g, email) ? email : null;
+  return token === await tokenFor(g, email) ? email : null;
 }
+const downloaderOf = (request, g) => emailOf(request, g, 'download', downloadToken);
+const emailCookie = async (g, name, email, tokenFor) => setCookie(g, name, `${encodeURIComponent(email).replace(/\./g, '~')}.${await tokenFor(g, email)}`);
 
 const attachment = name => `attachment; filename="${safeName(name).replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(safeName(name)).replace(/'/g, '%27')}`;
 
@@ -54,10 +59,14 @@ export default {
       return object ? new Response(object.body, { headers: { 'Content-Length': String(object.size), 'X-Content-Type-Options': 'nosniff', ...headers } }) : new Response('Not found.', { status: 404 });
     };
 
+    const me = g.kind === 'selects' ? await emailOf(request, g, 'picks', pickToken) : null;
+    const list = me && await store.getList(env.DB, g.id, me);
+
     if (!post) {
       if (!action) {
         const photos = await store.getPhotos(env.DB, g.id);
-        return pages.gallery(g, photos, { downloader: g.kind === 'final' && await downloaderOf(request, g), parts: splitIntoParts(photos) });
+        if (g.kind === 'selects') return pages.gallery(g, me ? await store.getPicks(env.DB, g.id, me, photos) : photos, { list });
+        return pages.gallery(g, photos, { downloader: await downloaderOf(request, g), parts: splitIntoParts(photos) });
       }
       if ((action === 'small' || action === 'large') && arg)
         return image(arg, action, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=3600' });
@@ -96,27 +105,39 @@ export default {
         await store.wrongGuess(env.DB, g.id);
         return again('That PIN isn\'t right.');
       }
-      return back({ 'Set-Cookie': setCookie(g, 'download', `${encodeURIComponent(email).replace(/\./g, '~')}.${await downloadToken(g, email)}`) }, photo ? `#photo-${photo}` : '#get');
+      return back({ 'Set-Cookie': await emailCookie(g, 'download', email, downloadToken) }, photo ? `#photo-${photo}` : '#get');
     }
 
     if (post && g.kind === 'selects') {
+      if (action === 'join') {
+        const photos = await store.getPhotos(env.DB, g.id);
+        const form = await request.formData();
+        const email = String(form.get('email') ?? '').trim().toLowerCase();
+        if (!EMAIL.test(email) || email.length > 254) return pages.gallery(g, photos, { error: 'Enter your email address.' });
+        await store.startList(env.DB, g.id, email);
+        // The photo they were picking, or adding a note to, when asked who they are.
+        const photo = photos.find(p => p.id === form.get('photo'))?.id;
+        if (photo && form.get('picked') && !(await store.getList(env.DB, g.id, email)).sent_at) await store.pick(env.DB, g, email, photo, true);
+        return back({ 'Set-Cookie': await emailCookie(g, 'picks', email, pickToken) }, photo ? `#${form.get('view') ? 'view' : 'photo'}-${photo}` : '#gallery');
+      }
+      if (!list) return action === 'pick' ? Response.json({ error: 'Reload the page and enter your email first.' }, { status: 403 }) : back();
       if (action === 'pick') {
-        if (g.sent_at) return Response.json({ error: 'These picks were already sent. Reload the page to change them.' }, { status: 409 });
+        if (list.sent_at) return Response.json({ error: 'These picks were already sent. Reload the page to change them.' }, { status: 409 });
         const { photo, picked, note } = await request.json().catch(() => ({}));
         if (typeof photo !== 'string') return Response.json({ error: 'Not saved.' }, { status: 400 });
-        if (typeof note === 'string') await store.setNote(env.DB, g.id, photo, note.trim().slice(0, 1000));
-        if (typeof picked === 'boolean' && !(await store.pick(env.DB, g, photo, picked)))
+        if (typeof note === 'string') await store.setNote(env.DB, g.id, me, photo, note.trim().slice(0, 1000));
+        if (typeof picked === 'boolean' && !(await store.pick(env.DB, g, me, photo, picked)))
           return Response.json({ error: `You can pick up to ${g.pick_limit}. Take one out to add another.` }, { status: 409 });
         return Response.json({ ok: true });
       }
-      if (action === 'send' && !g.sent_at) {
-        const photos = await store.getPhotos(env.DB, g.id);
+      if (action === 'send' && !list.sent_at) {
+        const photos = await store.getPicks(env.DB, g.id, me, await store.getPhotos(env.DB, g.id));
         if (!photos.some(p => p.picked)) return back();
-        await store.markSent(env.DB, g.id);
-        ctx.waitUntil(tellKrescent(env, g, photos));
+        await store.markSent(env.DB, g.id, me);
+        ctx.waitUntil(tellKrescent(env, g, me, photos));
         return back();
       }
-      if (action === 'change') await store.updateGallery(env.DB, g.id, { sent_at: null });
+      if (action === 'change') await store.markSent(env.DB, g.id, me, false);
       return back();
     }
     return new Response('Not found.', { status: 404 });
@@ -124,7 +145,7 @@ export default {
 };
 
 // The picks are already saved, so a failed email only means she isn't told.
-async function tellKrescent(env, g, photos) {
+async function tellKrescent(env, g, email, photos) {
   const picks = photos.filter(p => p.picked);
   const notes = photos.filter(p => p.note).map(p => `${p.filename}${p.picked ? '' : ' (not picked)'}: ${p.note}`);
   try {
@@ -132,7 +153,7 @@ async function tellKrescent(env, g, photos) {
       to: STUDIO,
       from: { email: STUDIO, name: 'Client galleries' },
       subject: `${g.name}: ${picks.length} picked`.replace(/[\r\n]/g, ' '),
-      text: `${g.name} sent their picks: ${picks.length} of ${photos.length} photos.\n\nFor Lightroom:\n${store.lightroomList(photos)}\n${notes.length ? `\nNotes:\n${notes.join('\n')}\n` : ''}\nSee them: ${env.STUDIO_URL}/galleries/${g.id}\n`,
+      text: `${g.name}: ${email} sent their picks, ${picks.length} of ${photos.length} photos.\n\nFor Lightroom:\n${store.lightroomList(photos)}\n${notes.length ? `\nNotes:\n${notes.join('\n')}\n` : ''}\nSee them: ${env.STUDIO_URL}/galleries/${g.id}\n`,
     });
   } catch (e) {
     console.error('email', e.message);

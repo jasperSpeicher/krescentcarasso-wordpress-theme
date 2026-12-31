@@ -58,7 +58,7 @@ const day = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month:
 const size = n => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`);
 const total = photos => photos.reduce((n, p) => n + p.size, 0);
 
-export function gallery(g, photos, { downloader, parts, error, photo = '' }) {
+export function gallery(g, photos, { downloader, parts, error, photo = '', list }) {
   const base = `/g/${g.id}`;
   const selecting = g.kind === 'selects';
 
@@ -72,32 +72,38 @@ ${g.pin ? '<input name="pin" inputmode="numeric" autocomplete="off" placeholder=
 ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<button class="main">Sign in</button></form>`, error ? ' data-open' : '');
   const share = box('share', 'Share', '<div class="link"><input id="link" readonly aria-label="Link to this gallery"><button type="button" class="main" id="copy" autofocus>Copy</button></div><div class="right"><button type="button" id="more" hidden>More</button></div>');
 
+  // Selects: whose picks these are. Asked at the first heart or note, like Pixieset.
+  const join = selecting && photos.length ? box('join', 'Favorites', `<p>${list ? `These are the picks of ${esc(list.email)}. Enter another email to see or start a different list.` : 'Enter your email to save your favorites. Use the same email to come back to them later.'}</p>
+<form class="ask" method="post" action="${base}/join"><input type="hidden" name="photo"><input type="hidden" name="picked"><input type="hidden" name="view"><input name="email" type="email" autocomplete="email" maxlength="254" placeholder="Your email" aria-label="Your email" required autofocus>
+${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<button class="main">Sign in</button></form>`, error ? ' data-open' : '') : '';
+  const sent = !!list?.sent_at;
+
   const actions = !photos.length ? '' : `${!selecting
     ? `<button type="button" class="icon" id="getopen" aria-label="Download all" title="Download all">${DOWN}</button>`
-    : `<p role="status" id="count"></p>${g.sent_at ? '' : `<button type="button" class="icon" id="only" aria-pressed="false" aria-label="Show only my picks" title="Show only my picks">${HEART}</button>`}`}<button type="button" class="icon extra" id="shareopen" aria-label="Share" title="Share">${SHARE}</button><button type="button" class="icon extra" id="play" aria-label="Slideshow" title="Slideshow">${PLAY}</button>${!selecting ? '' : g.sent_at
-    ? `<form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
+    : `<div class="who"><p role="status" id="count"></p>${list ? `<button type="button" id="switch" title="Use a different email">${esc(list.email)}</button>` : ''}</div>${sent ? '' : `<button type="button" class="icon" id="only" aria-pressed="false" aria-label="Show only my picks" title="Show only my picks">${HEART}</button>`}`}<button type="button" class="icon extra" id="shareopen" aria-label="Share" title="Share">${SHARE}</button><button type="button" class="icon extra" id="play" aria-label="Slideshow" title="Slideshow">${PLAY}</button>${!list ? '' : sent
+    ? `<form method="post" action="${base}/change"><button>Change my picks</button></form>`
     : `<form method="post" action="${base}/send" id="send"><button class="main">Send my picks</button></form>`}`;
 
-  const items = photos.map((p, i) => `<figure data-id="${p.id}" data-name="${esc(p.filename)}" data-note="${esc(p.note)}"${p.picked ? ' data-picked' : ''}>
+  const items = photos.map((p, i) => `<figure data-id="${p.id}" data-name="${esc(p.filename)}" data-note="${esc(p.note ?? '')}"${p.picked ? ' data-picked' : ''}>
 <button class="open" type="button" aria-label="Open photo ${i + 1}, ${esc(p.filename)}"><img src="${base}/small/${p.id}" width="${p.width}" height="${p.height}" alt="" loading="lazy" decoding="async"></button>
-${selecting ? `<button class="icon heart" type="button" aria-pressed="${!!p.picked}" aria-label="Pick photo ${i + 1}"${g.sent_at ? ' disabled' : ''}>${HEART}</button>` : `<a class="icon heart down" href="${base}/original/${p.id}" aria-label="Download photo ${i + 1}">${DOWN}</a>`}</figure>`).join('\n');
+${selecting ? `<button class="icon heart" type="button" aria-pressed="${!!p.picked}" aria-label="Pick photo ${i + 1}"${sent ? ' disabled' : ''}>${HEART}</button>` : `<a class="icon heart down" href="${base}/original/${p.id}" aria-label="Download photo ${i + 1}">${DOWN}</a>`}</figure>`).join('\n');
 
   return page(g.name, `<section class="cover">${photos.length ? `<img src="${base}/large/${photos[0].id}" alt="">` : ''}<div>${BRAND}<div><h1>${esc(g.name)}</h1>${g.message ? `<p class="message">${esc(g.message)}</p>` : ''}${g.expires_on ? `<p>Available until ${day(g.expires_on)}</p>` : ''}${photos.length ? '<a class="button main" href="#gallery">View gallery</a>' : '<p>No photos yet</p>'}</div></div></section>
 <div id="gallery"><div class="top"><div><p class="title">${esc(g.name)}</p>${BRAND}</div><div class="actions">${actions}</div></div>
-<main id="grid">${items}</main></div>${downloads}${share}
+<main id="grid">${items}</main></div>${downloads}${join}${share}
 <dialog id="slides" aria-label="Slideshow"><img id="slide" alt=""><button type="button" id="pause">${PAUSE}Pause</button></dialog>
 <dialog id="view" aria-label="Photo"><div class="tools"><button type="button" class="icon" id="close" aria-label="Back to the gallery">${BACK}</button>${selecting
-    ? `<button type="button" class="icon" id="bigheart" aria-label="Pick this photo"${g.sent_at ? ' disabled' : ''}>${HEART}</button>`
+    ? `<button type="button" class="icon" id="bigheart" aria-label="Pick this photo"${sent ? ' disabled' : ''}>${HEART}</button>`
     : `<a class="icon" id="one" aria-label="Download this photo">${DOWN}</a>`}</div><img id="big" alt="">
 <button type="button" class="icon prev" id="prev" aria-label="Previous photo">${PREV}</button><button type="button" class="icon next" id="next" aria-label="Next photo">${NEXT}</button>
-<div class="under"><span id="name"></span>${!selecting ? '' : g.sent_at
+<div class="under"><span id="name"></span>${!selecting ? '' : sent
     ? `<span id="sentnote"></span><form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
     : '<form id="noteform"><input id="note" maxlength="1000" autocomplete="off" enterkeyhint="done" placeholder="Add a note for Krescent" aria-label="Note for Krescent"><button id="savenote" hidden>Save</button><span id="saved" role="status"></span></form>'}</div><p class="error" id="problem" role="alert"></p></dialog>
 <p id="toast" class="toast" role="alert" hidden></p>`, {
     status: error ? 403 : 200,
     brand: false,
     css: CSS,
-    script: `const G=${JSON.stringify({ base, selecting, unlocked: !!downloader, limit: g.pick_limit, sent: !!g.sent_at })};${SCRIPT}`,
+    script: `const G=${JSON.stringify({ base, selecting, unlocked: !!downloader, limit: g.pick_limit, sent, me: !!list })};${SCRIPT}`,
   });
 }
 
@@ -127,6 +133,7 @@ h2{font:700 1.1rem/1.3 Raleway,sans-serif;letter-spacing:.09em;text-transform:up
 .top{position:sticky;top:0;z-index:1;background:#fff;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center;justify-content:space-between;min-height:78px;padding:.75rem 24px}
 .top p{margin:0}.top .brand{font-size:.6rem;color:#666}
 .top>div:first-child{min-width:0}
+.who{text-align:right}#switch{border:0;padding:0;min-height:0;font-size:.7rem;letter-spacing:0;text-transform:none;color:#666;text-decoration:underline;text-underline-offset:2px;max-width:16rem;overflow:hidden;text-overflow:ellipsis}
 .title{font:700 1rem/1.3 Raleway,sans-serif;letter-spacing:.09em;text-transform:uppercase;overflow-wrap:anywhere}
 .actions{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:center}
 #gallery{min-height:100vh}
@@ -167,6 +174,7 @@ dialog{border:0;padding:0;background:#fff;color:inherit}
 ::backdrop{background:rgb(0 0 0/.5)}
 .toast{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:2rem;background:#1c1c1c;color:#fff;margin:0;padding:.75rem 1.25rem;width:max-content;max-width:90vw}
 @media(max-width:700px){
+.actions:has(.who){width:100%;flex-wrap:nowrap}.who{text-align:left;margin-right:auto;min-width:0}#switch{max-width:100%;white-space:nowrap}#send,.actions form{flex:none}.actions form button{padding:.7rem 1rem}
 .extra{display:none}
 .box{padding:28px}
 .cover{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:20px;background:linear-gradient(#f4f4f4 45%,#fff 45%)}
@@ -188,7 +196,8 @@ function say(text){if(view.open)$('problem').textContent=text;else toast(text)}
 function count(){
   if(!$('count'))return;
   const n=figures.filter(isPicked).length;
-  $('count').textContent=G.sent?'Your '+n+(n===1?' pick was':' picks were')+' sent. Thank you!':n+(G.limit?' of '+G.limit:'')+' picked';
+  if(!G.me){$('count').textContent=G.limit?'Pick up to '+G.limit:'';return}
+  $('count').textContent=G.sent?n+(n===1?' pick':' picks')+' sent':n+(G.limit?' of '+G.limit:'')+' picked';
   const send=document.querySelector('#send button');if(send)send.disabled=!n;
 }
 // One at a time and in order, so the last tap is the one that counts.
@@ -209,10 +218,17 @@ function mark(f,on){
   count();
 }
 async function toggle(f){
+  if(!G.me)return askWho(f,true);
   const on=!isPicked(f);$('problem').textContent='';
   if(on&&G.limit&&figures.filter(isPicked).length>=G.limit)return say('You can pick up to '+G.limit+'. Take one out to add another.');
   mark(f,on);
   if(!await save(f,{picked:on}))mark(f,!on);
+}
+// The heart or note that was tapped is picked up again after they give their email.
+function askWho(f,picked){
+  const form=$('join').querySelector('form');
+  form.photo.value=f?f.dataset.id:'';form.picked.value=picked?1:'';form.view.value=view.open?1:'';
+  $('join').showModal();
 }
 function show(i){
   keepNote();
@@ -250,7 +266,7 @@ function layout(){
 }
 layout();addEventListener('resize',layout);
 const get=$('get'),wanted=$('wanted');
-if(location.hash||get&&'open' in get.dataset)$('gallery').scrollIntoView({behavior:'instant'});
+if(location.hash||document.querySelector('.box[data-open]'))$('gallery').scrollIntoView({behavior:'instant'});
 document.querySelectorAll('.box').forEach(box=>{
   box.querySelector('.shut').addEventListener('click',()=>box.close());
   box.addEventListener('click',e=>{if(e.target===box&&e.detail){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()}});
@@ -260,7 +276,16 @@ $('getopen')?.addEventListener('click',()=>ask(''));
 // Before the email form is filled in, a photo's arrow opens it; the photo downloads right after.
 if(wanted)figures.forEach(f=>f.querySelector('.down').addEventListener('click',e=>{e.preventDefault();ask(f.dataset.id)}));
 $('one')?.addEventListener('click',e=>{if(!G.unlocked){e.preventDefault();ask(figures[at].dataset.id)}});
-if(get&&('open' in get.dataset||location.hash==='#get'))get.showModal();
+document.querySelector('.box[data-open]')?.showModal();
+if(get&&!get.open&&location.hash==='#get')get.showModal();
+$('switch')?.addEventListener('click',()=>askWho());
+if(G.selecting&&!G.me)$('note').addEventListener('focus',()=>{$('note').blur();askWho(figures[at])});
+const back=G.selecting&&/^#(photo|view)-(\\w+)$/.exec(location.hash),returned=back?figures.findIndex(f=>f.dataset.id===back[2]):-1;
+if(returned>=0){
+  history.replaceState(null,'','#gallery');figures[returned].scrollIntoView({block:'center',behavior:'instant'});
+  if($('gallery').getBoundingClientRect().top>0)$('gallery').scrollIntoView({behavior:'instant'});
+  if(back[1]==='view'){show(returned);if(!isPicked(figures[returned]))$('note')?.focus()}
+}
 const asked=G.unlocked&&figures.find(f=>location.hash==='#photo-'+f.dataset.id);
 if(asked){history.replaceState(null,'','#gallery');toast('Downloading '+asked.dataset.name);location.href=asked.querySelector('.down').href}
 const link=location.origin+G.base;
@@ -299,6 +324,7 @@ let startX=null,startY;
 $('big').addEventListener('touchstart',e=>{startX=e.touches.length===1?e.touches[0].clientX:null;startY=e.touches[0].clientY},{passive:true});
 $('big').addEventListener('touchend',e=>{if(startX===null)return;const t=e.changedTouches[0],dx=t.clientX-startX;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(t.clientY-startY))step(dx<0?1:-1)});
 $('only')?.addEventListener('click',e=>{
+  if(!G.me)return askWho();
   const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
   figures.forEach(f=>f.hidden=on&&!isPicked(f));layout();
 });
