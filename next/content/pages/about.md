@@ -2,16 +2,16 @@
 title: Contact
 kind: page
 hero:
-  src: https://krescentcarasso.com/wp-content/uploads/2020/07/DSCF8231-Edit-2-scaled.jpg
+  src: https://images.krescentcarasso.com/uploads/2020/07/DSCF8231-Edit-2-scaled.jpg
 grid_image:
-  src: https://krescentcarasso.com/wp-content/uploads/2020/02/DSCF3645-Edit1.jpg
+  src: https://images.krescentcarasso.com/uploads/2020/02/DSCF3645-Edit1.jpg
 contact_form: true
 ---
 <div>
 Krescent Carasso is a Bay Area-based food and portrait photographer. She received her BFA from the San Francisco Art Institute where she studied photography, painting, and filmmaking. Her background in fine arts, and her understanding of color, composition and visual storytelling contribute to her unique approach and set her work apart in the world of food photography.</p>
 <p>Most interested in capturing the intimate moments that are intrinsic to food and wine culture, she thrives in situations that demand spontaneity and improvisation. Whether she&#8217;s shooting commercial or editorial, Michelin Star restaurants or greasy spoons, Krescent always finds the unexpected and decisive moment that brings an image to life.</p>
 </div>
-<div class="col-60" style="display: none;"><img src="https://krescentcarasso.com/wp-content/uploads/2020/02/DSCF3645-Edit1-768x533.jpg" /></div>
+<div class="col-60" style="display: none;"><img src="https://images.krescentcarasso.com/uploads/2020/02/DSCF3645-Edit1-768x533.jpg" /></div>
 <div class="col-40">
 <p><strong>Selected Publications</strong><br />
 The New York Times, The Wall Street Journal, Conde Nast Traveler, Forbes, The Michelin Guide, GQ, Esquire, 7×7, Wine Spectator, Marin Magazine, and the San Francisco Chronicle.</p>

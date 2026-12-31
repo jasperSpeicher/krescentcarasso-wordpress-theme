@@ -9,7 +9,7 @@ const DEFAULT_DESCRIPTION =
   'Bay Area food and portrait photographer Krescent Carasso. Commercial and ' +
   'editorial work for restaurants, wineries and publications including ' +
   'The New York Times, Forbes and GQ.';
-const DEFAULT_IMAGE = `${ORIGIN}/wp-content/uploads/2016/12/arca-52-1024x683.jpg`;
+const DEFAULT_IMAGE = 'https://images.krescentcarasso.com/uploads/2016/12/arca-52-1024x683.jpg';
 
 /**
  * Sets the document head for a page. Runs during prerendering, so every tag

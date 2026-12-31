@@ -11,10 +11,10 @@ import { imageSize } from 'image-size';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://krescentcarasso.com';
 
-// Photos are still served from WordPress until they move to R2. WordPress made
-// its own resized copies with names we can't derive, so they come from a lookup
-// recorded at export time. An image picked in the CMS is a full URL instead.
-const UPLOADS = 'https://krescentcarasso.com/wp-content/uploads/';
+// The old site's photos, copied from WordPress to R2 along with the resized copies
+// it made. Those have names we can't derive, so they come from a lookup recorded
+// at export time. Photos added since have no resized copies.
+const UPLOADS = 'https://images.krescentcarasso.com/uploads/';
 const sizes = JSON.parse(fs.readFileSync(path.join(root, 'migration/wordpress-image-sizes.json'), 'utf8'));
 
 // The gallery layout needs every photo's width and height. They're looked up
