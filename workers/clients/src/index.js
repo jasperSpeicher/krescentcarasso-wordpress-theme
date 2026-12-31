@@ -38,12 +38,12 @@ export default {
     if (post && request.headers.get('Origin') !== url.origin) return new Response('Forbidden.', { status: 403 });
     if (!post && request.method !== 'GET') return new Response(null, { status: 405 });
     if (post && Number(request.headers.get('Content-Length') ?? 0) > 20000) return new Response('Too large.', { status: 413 });
-    const back = headers => new Response(null, { status: 303, headers: { Location: home, ...headers } });
+    const back = (headers, to = '#gallery') => new Response(null, { status: 303, headers: { Location: home + to, ...headers } });
 
     if (post && action === 'enter') {
       if (await store.tooManyGuesses(env.DB, g.id)) return pages.password(g, 'Too many tries. Wait 15 minutes, then try again.');
       const guess = String((await request.formData()).get('password') ?? '');
-      if (!g.password || await store.sign(g, 'password', guess) === g.password) return back({ 'Set-Cookie': setCookie(g, 'view', await viewToken(g)) });
+      if (!g.password || await store.sign(g, 'password', guess) === g.password) return back({ 'Set-Cookie': setCookie(g, 'view', await viewToken(g)) }, '');
       await store.wrongGuess(env.DB, g.id);
       return pages.password(g, 'That password isn\'t right.');
     }
@@ -94,7 +94,7 @@ export default {
         await store.wrongGuess(env.DB, g.id);
         return again('That PIN isn\'t right.');
       }
-      return back({ 'Set-Cookie': setCookie(g, 'download', `${encodeURIComponent(email).replace(/\./g, '~')}.${await downloadToken(g, email)}`) });
+      return back({ 'Set-Cookie': setCookie(g, 'download', `${encodeURIComponent(email).replace(/\./g, '~')}.${await downloadToken(g, email)}`) }, '#get');
     }
 
     if (post && g.kind === 'selects') {

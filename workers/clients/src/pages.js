@@ -1,33 +1,36 @@
-// The client's page, in the look of the portfolio.
+// The client's page, laid out like Krescent's Pixieset galleries.
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-function page(title, body, { css = '', script = '', status = 200 } = {}) {
+const BRAND = '<p class="brand">Krescent Carasso Photography</p>';
+
+function page(title, body, { css = '', script = '', status = 200, brand = true } = {}) {
   const nonce = crypto.randomUUID();
   return new Response(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${esc(title)}</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css?family=Lexend:200|Montserrat:300,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Lato:400|Raleway:700&display=swap" rel="stylesheet">
 <style nonce="${nonce}">
 *{box-sizing:border-box}
-body{font:300 1rem/1.6 Montserrat,sans-serif;margin:0;background:#fff;color:#000}
+body{font:400 .95rem/1.6 Lato,sans-serif;margin:0;background:#fff;color:#1c1c1c}
 a{color:inherit}
-.brand{font:200 1.1rem/1.5 Lexend,sans-serif;letter-spacing:6px;text-align:center;margin:0;padding:1.5rem 1rem 0}
+.brand{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;margin:0}
+body>.brand{text-align:center;padding:2.5rem 1rem 0}
 header{max-width:40rem;margin:0 auto;padding:3rem 1.25rem 2.5rem;text-align:center}
-h1{font:200 2.25rem/1.25 Lexend,sans-serif;margin:0 0 .75rem;overflow-wrap:anywhere}
-header p{margin:.25rem 0;white-space:pre-line;overflow-wrap:anywhere}
-button,.button{font:inherit;color:inherit;background:none;border:1px solid #000;padding:.6rem 1.4rem;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block;touch-action:manipulation}
-button.main,.button.main{background:#000;color:#fff}
+h1{font:700 1.75rem/1.15 Raleway,sans-serif;letter-spacing:.05em;text-transform:uppercase;margin:0 0 .75rem;overflow-wrap:anywhere}
+header p{margin:.25rem 0}
+button,.button{font:400 .7rem/1.6 Lato,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:inherit;background:none;border:1px solid #333;padding:.7rem 1.4rem;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block;touch-action:manipulation}
+button.main,.button.main{background:#333;color:#fff}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid #000;outline-offset:3px}
 form.ask{display:grid;gap:.9rem;max-width:20rem;margin:1.5rem auto 0;text-align:left}
 form.ask label{display:grid;gap:.25rem;font-size:.9rem}
-input,textarea{font:inherit;padding:.6rem .7rem;border:1px solid #767676;border-radius:0;width:100%;background:#fff;color:#000}
+input{font:400 1rem/1.5 Lato,sans-serif;padding:.6rem .7rem;border:1px solid #767676;border-radius:0;width:100%;background:#fff;color:#000}
 .error{color:#b00020;font-weight:400}
 ${css}
-</style></head><body><p class="brand">krescent carasso</p>${body}${script && `<script nonce="${nonce}">${script}</script>`}</body></html>`, {
+</style></head><body>${brand ? BRAND : ''}${body}${script && `<script nonce="${nonce}">${script}</script>`}</body></html>`, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -53,75 +56,104 @@ const total = photos => photos.reduce((n, p) => n + p.size, 0);
 export function gallery(g, photos, { downloader, parts, error }) {
   const base = `/g/${g.id}`;
   const selecting = g.kind === 'selects';
-  const picked = photos.filter(p => p.picked).length;
-  const count = `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'}`;
 
-  const intro = selecting
-    ? `<p>${count}. ${g.sent_at ? '' : `Tap the heart on ${g.pick_limit ? `up to ${g.pick_limit}` : 'the ones'} you'd like, then send your picks.`}</p>`
-    : `<p>${count}</p>`;
-  const downloads = selecting || !photos.length ? '' : downloader
-    ? `<p class="all">${parts.map((part, i) => `<a class="button main" href="${base}/zip/${i + 1}">Download ${parts.length > 1 ? `part ${i + 1} of ${parts.length}` : 'all'} (${size(total(part))})</a>`).join(' ')}</p><p>Or open a photo to download just that one.</p>`
-    : `<form class="ask" method="post" action="${base}/unlock"><label>Your email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+  // Finals: the email form, or the downloads once it's been filled in.
+  const downloads = selecting || !photos.length ? '' : `<dialog id="get" aria-label="Download"${error ? ' data-open' : ''}><button type="button" class="icon" id="getclose" aria-label="Close">${BACK}</button>${downloader
+    ? `<h2>Download all</h2>${parts.map((part, i) => `<a class="button main" href="${base}/zip/${i + 1}">${parts.length > 1 ? `Part ${i + 1} of ${parts.length}` : 'Download'} (${size(total(part))})</a>`).join(' ')}<p>Or open a photo to download just that one.</p>`
+    : `<h2>Download</h2><form class="ask" method="post" action="${base}/unlock"><label>Your email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
 ${g.pin ? '<label>Download PIN<input name="pin" inputmode="numeric" autocomplete="off" required></label>' : ''}
-${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<button class="main">Continue to downloads</button></form>`;
+${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<button class="main">Continue</button></form>`}</dialog>`;
 
-  const items = photos.map((p, i) => `<figure id="p${p.id}" data-id="${p.id}" data-name="${esc(p.filename)}" data-note="${esc(p.note)}"${p.picked ? ' data-picked' : ''}>
+  const actions = !photos.length ? '' : !selecting
+    ? `<button type="button" class="icon" id="getopen" aria-label="Download">${DOWN}</button>`
+    : `<p role="status" id="count"></p>${g.sent_at
+      ? `<form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
+      : `<button type="button" class="icon" id="only" aria-pressed="false" aria-label="Show only my picks">${HEART}</button><form method="post" action="${base}/send" id="send"><button class="main">Send my picks</button></form>`}`;
+
+  const items = photos.map((p, i) => `<figure data-id="${p.id}" data-name="${esc(p.filename)}" data-note="${esc(p.note)}"${p.picked ? ' data-picked' : ''}>
 <button class="open" type="button" aria-label="Open photo ${i + 1}, ${esc(p.filename)}"><img src="${base}/small/${p.id}" width="${p.width}" height="${p.height}" alt="" loading="lazy" decoding="async"></button>
-${selecting ? `<button class="heart" type="button" aria-pressed="${!!p.picked}" aria-label="Pick photo ${i + 1}"${g.sent_at ? ' disabled' : ''}>${HEART}</button>` : ''}</figure>`).join('\n');
+${selecting ? `<button class="icon heart" type="button" aria-pressed="${!!p.picked}" aria-label="Pick photo ${i + 1}"${g.sent_at ? ' disabled' : ''}>${HEART}</button>` : ''}</figure>`).join('\n');
 
-  const bar = !selecting || !photos.length ? '' : `<div class="bar" id="bar"><p role="status" id="count"></p>${g.sent_at
-    ? `<form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
-    : `<button type="button" id="only" aria-pressed="false">Show my picks</button><form method="post" action="${base}/send" id="send"><button class="main">Send my picks</button></form>`}</div>`;
-
-  return page(g.name, `<header><h1>${esc(g.name)}</h1>${g.message ? `<p>${esc(g.message)}</p>` : ''}${intro}${g.expires_on ? `<p>Available until ${day(g.expires_on)}.</p>` : ''}${downloads}</header>
-<main class="grid" id="grid">${items}</main>${bar}
-<dialog id="view" aria-label="Photo"><img id="big" alt="">
-<button type="button" class="close" id="close" aria-label="Close">×</button>
-<button type="button" class="prev" id="prev" aria-label="Previous photo">‹</button><button type="button" class="next" id="next" aria-label="Next photo">›</button>
-<div class="under"><span id="name"></span>${selecting
-    ? `<button type="button" class="heart" id="bigheart" aria-label="Pick this photo"${g.sent_at ? ' disabled' : ''}>${HEART}</button>${g.sent_at
-      ? `<span id="sentnote"></span><form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
-      : '<input id="note" maxlength="1000" placeholder="Add a note for Krescent" aria-label="Note for Krescent">'}`
-    : downloader ? '<a class="button" id="one">Download</a>' : ''}</div><p class="error" id="problem" role="alert"></p></dialog>
+  return page(g.name, `<section class="cover">${photos.length ? `<img src="${base}/large/${photos[0].id}" alt="">` : ''}<div>${BRAND}<div><h1>${esc(g.name)}</h1>${g.message ? `<p class="message">${esc(g.message)}</p>` : ''}${g.expires_on ? `<p>Available until ${day(g.expires_on)}</p>` : ''}${photos.length ? '<a class="button main" href="#gallery">View gallery</a>' : '<p>No photos yet</p>'}</div></div></section>
+<div id="gallery"><div class="top"><div><p class="title">${esc(g.name)}</p>${BRAND}</div><div class="actions">${actions}</div></div>
+<main id="grid">${items}</main></div>${downloads}
+<dialog id="view" aria-label="Photo"><div class="tools"><button type="button" class="icon" id="close" aria-label="Back to the gallery">${BACK}</button>${selecting
+    ? `<button type="button" class="icon" id="bigheart" aria-label="Pick this photo"${g.sent_at ? ' disabled' : ''}>${HEART}</button>`
+    : downloader ? `<a class="icon" id="one" aria-label="Download this photo">${DOWN}</a>` : ''}</div><img id="big" alt="">
+<button type="button" class="icon prev" id="prev" aria-label="Previous photo">${PREV}</button><button type="button" class="icon next" id="next" aria-label="Next photo">${NEXT}</button>
+<div class="under"><span id="name"></span>${!selecting ? '' : g.sent_at
+    ? `<span id="sentnote"></span><form method="post" action="${base}/change"><button>Change my picks or notes</button></form>`
+    : '<input id="note" maxlength="1000" placeholder="Add a note for Krescent" aria-label="Note for Krescent">'}</div><p class="error" id="problem" role="alert"></p></dialog>
 <p id="toast" class="toast" role="alert" hidden></p>`, {
     status: error ? 403 : 200,
-    // Each photo's share of its row follows its shape, so a row's photos match in height.
-    css: CSS + photos.map(p => `#p${p.id}{--shape:${(p.width / p.height).toFixed(4)}}`).join(''),
-    script: `const G=${JSON.stringify({ base, selecting, limit: g.pick_limit, sent: !!g.sent_at, picked })};${SCRIPT}`,
+    brand: false,
+    css: CSS,
+    script: `const G=${JSON.stringify({ base, selecting, limit: g.pick_limit, sent: !!g.sent_at })};${SCRIPT}`,
   });
 }
 
-const HEART = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3z"/></svg>';
+const icon = path => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${path}"/></svg>`;
+const HEART = icon('M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3z');
+const DOWN = icon('M12 3v13M6.5 10.5 12 16l5.5-5.5M4 20.5h16');
+const BACK = icon('M21 12H3M10 5l-7 7 7 7');
+const PREV = icon('M15.5 4l-8 8 8 8');
+const NEXT = icon('M8.5 4l8 8-8 8');
 
 const CSS = `
-.grid{display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 7rem}
-.grid{--row:260px}
-.grid::after{content:"";flex:1000000 1 0}
-figure{margin:0;position:relative;min-width:0;flex:calc(var(--shape)*100) 1 calc(var(--shape)*var(--row))}
+h2{font:700 1.1rem/1.3 Raleway,sans-serif;letter-spacing:.09em;text-transform:uppercase;margin:0 0 1.25rem}
+.icon{border:0;padding:0;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.icon svg{fill:none;stroke:#555;stroke-width:1.3}
+.icon:hover svg{stroke:#000}
+.icon[aria-pressed=true] svg{fill:#1c1c1c;stroke:#1c1c1c}
+.icon:disabled{opacity:1}
+.cover{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;padding:40px;background:linear-gradient(90deg,#f4f4f4 40%,#fff 40%)}
+.cover>img{width:100%;height:calc(100vh - 80px);height:calc(100svh - 80px);object-fit:cover}
+.cover>div{grid-column:2;display:flex;flex-direction:column;justify-content:space-between;gap:2rem;padding:20px 0 20px clamp(2rem,6vw,100px)}
+.cover h1{font-size:clamp(1.75rem,3.1vw,3.25rem);line-height:1.1;margin-bottom:1.5rem}
+.cover p:not(.brand){margin:0 0 1.5rem;max-width:34rem;white-space:pre-line;overflow-wrap:anywhere}
+.top{position:sticky;top:0;z-index:1;background:#fff;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center;justify-content:space-between;min-height:78px;padding:.75rem 24px}
+.top p{margin:0}.top .brand{font-size:.6rem;color:#666}
+.top>div:first-child{min-width:0}
+.title{font:700 1rem/1.3 Raleway,sans-serif;letter-spacing:.09em;text-transform:uppercase;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:center}
+#gallery{min-height:100vh}
+main{position:relative;margin:0 20px 4rem}
+figure{margin:0;position:absolute}
 figure[hidden]{display:none}
-.open{display:block;width:100%;padding:0;border:0;min-height:0;background:#f1f1f1}
+.open{display:block;width:100%;padding:0;border:0;min-height:0;background:#f4f4f4}
 .open img{display:block;width:100%;height:auto}
-.heart{position:absolute;right:4px;bottom:4px;width:48px;height:48px;padding:0;border:0;display:grid;place-items:center}
-.heart svg{fill:rgb(0 0 0/.3);stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 0 2px rgb(0 0 0/.5))}
-.heart[aria-pressed=true] svg{fill:#fff}
-.heart:disabled{opacity:1}
+.heart{position:absolute;right:2px;bottom:2px}
+.heart svg,.heart:hover svg{stroke:#fff;filter:drop-shadow(0 0 2px rgb(0 0 0/.6))}
+.heart[aria-pressed=true] svg{fill:#fff;stroke:#fff}
 .heart:disabled[aria-pressed=false]{visibility:hidden}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;justify-content:center;padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom))}
-.bar p{margin:0 .5rem 0 0}
-dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff}
-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto auto}
-#big{width:100%;height:100%;object-fit:contain;padding:1rem 1rem .5rem;min-height:0}
-dialog>button{position:absolute;border:0;font-size:2.25rem;line-height:1;width:56px;height:56px;padding:0;background:rgb(255 255 255/.75)}
-.close{top:.5rem;right:.5rem}.prev{left:0;top:calc(50% - 56px)}.next{right:0;top:calc(50% - 56px)}
-.under{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:center;padding:.5rem 1rem calc(1rem + env(safe-area-inset-bottom));font-size:.9rem}
-.under .heart{position:static}.under .heart svg{stroke:#000;fill:none;filter:none}.under .heart[aria-pressed=true] svg{fill:#000}
-.under .heart:disabled[aria-pressed=false]{visibility:visible;opacity:.35}
+@media(hover:hover){
+.open::after{content:"";position:absolute;inset:auto 0 0;height:80px;background:linear-gradient(transparent,rgb(0 0 0/.45));opacity:0;pointer-events:none}
+.heart[aria-pressed=false]{opacity:0}
+figure:hover .open::after,figure:hover .heart,.heart:focus-visible{opacity:1}
+}
+dialog{border:0;padding:0;background:#fff;color:inherit}
+#view{margin:0;width:100vw;height:100dvh;max-width:none;max-height:none}
+#view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.tools{display:flex;justify-content:space-between;padding:8px 16px}
+#big{color:transparent;width:100%;height:100%;object-fit:contain;padding:0 72px;min-height:0}
+.prev,.next{position:absolute;top:calc(50% - 22px)}.prev{left:12px}.next{right:12px}
+.under{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;justify-content:center;padding:.75rem 1rem calc(1rem + env(safe-area-inset-bottom));font-size:.85rem;color:#555}
 .under input{flex:0 1 22rem}
-#problem{text-align:center;margin:0 1rem}#problem:empty{display:none}
-#problem:not(:empty){padding-bottom:1rem}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:6.5rem;background:#000;color:#fff;margin:0;padding:.75rem 1.25rem;width:max-content;max-width:90vw}
-@media(max-width:600px){.grid{--row:150px}h1{font-size:1.75rem}header{padding:2rem 1.25rem}.under input{flex-basis:100%;order:3;font-size:16px}.bar p{flex-basis:100%;text-align:center;margin:0}}
-@media(prefers-reduced-motion:no-preference){.open img{transition:opacity .4s}}
+#problem{text-align:center;margin:0 1rem;padding-bottom:1rem}#problem:empty{display:none}
+#get{width:min(26rem,calc(100vw - 2rem));padding:1rem 2rem 2rem}
+#get .icon{margin:0 0 .5rem -.75rem}#get .button{margin:0 .25rem .5rem 0}#get p{margin:.75rem 0 0}
+#get form{max-width:none;margin:0}
+::backdrop{background:rgb(255 255 255/.85)}#get{border:1px solid #ccc}
+.toast{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:2rem;background:#1c1c1c;color:#fff;margin:0;padding:.75rem 1.25rem;width:max-content;max-width:90vw}
+@media(max-width:700px){
+.cover{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:20px;background:linear-gradient(#f4f4f4 45%,#fff 45%)}
+.cover>img{height:62vh;height:62svh}
+.cover>div{grid-column:1;padding:1.75rem 0 .5rem}
+.top{padding:.75rem 12px}main{margin:0 6px 3rem}
+#big{padding:0}.prev,.next{display:none}
+.under input{flex-basis:100%}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.heart,.open::after{transition:opacity .2s}}
 `;
 
 const SCRIPT = `
@@ -178,6 +210,23 @@ async function keepNote(){
   const old=f.dataset.note;f.dataset.note=note.value.trim();
   if(!await save(f,{note:f.dataset.note}))f.dataset.note=old;
 }
+// Each photo goes in the shortest column so far, uncropped.
+function layout(){
+  const grid=$('grid'),gap=6,n=Math.max(2,Math.round(grid.clientWidth/340)),w=(grid.clientWidth-gap*(n-1))/n,ends=Array(n).fill(0);
+  for(const f of figures){
+    if(f.hidden)continue;
+    const img=f.querySelector('img'),low=Math.min(...ends),c=ends.findIndex(y=>y<low+1);
+    f.style.width=w+'px';f.style.left=c*(w+gap)+'px';f.style.top=ends[c]+'px';
+    ends[c]+=w*img.getAttribute('height')/img.getAttribute('width')+gap;
+  }
+  grid.style.height=Math.max(...ends)+'px';
+}
+layout();addEventListener('resize',layout);
+const get=$('get');
+if(location.hash||get&&'open' in get.dataset)$('gallery').scrollIntoView({behavior:'instant'});
+$('getopen')?.addEventListener('click',()=>get.showModal());
+$('getclose')?.addEventListener('click',()=>get.close());
+if(get&&('open' in get.dataset||location.hash==='#get'))get.showModal();
 figures.forEach((f,i)=>{
   f.querySelector('.open').addEventListener('click',()=>show(i));
   f.querySelector('.heart')?.addEventListener('click',()=>toggle(f));
@@ -192,9 +241,8 @@ let startX=null,startY;
 $('big').addEventListener('touchstart',e=>{startX=e.touches.length===1?e.touches[0].clientX:null;startY=e.touches[0].clientY},{passive:true});
 $('big').addEventListener('touchend',e=>{if(startX===null)return;const t=e.changedTouches[0],dx=t.clientX-startX;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(t.clientY-startY))step(dx<0?1:-1)});
 $('only')?.addEventListener('click',e=>{
-  const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);
-  e.target.textContent=on?'Show all':'Show my picks';
-  figures.forEach(f=>f.hidden=on&&!isPicked(f));
+  const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+  figures.forEach(f=>f.hidden=on&&!isPicked(f));layout();
 });
 $('send')?.addEventListener('submit',async e=>{
   e.preventDefault();
