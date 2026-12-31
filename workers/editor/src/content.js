@@ -71,7 +71,23 @@ function locate(body, find) {
 export function replaceText(body, find, replacement) {
   const { parts, i, at, text } = locate(body, find);
   parts[i] = escape(text.slice(0, at) + replacement + text.slice(at + find.length));
+  if (!parts[i].trim()) removeEmpty(parts, i);
   return parts.join('');
+}
+
+// Takes out the paragraph or list item whose only text was just deleted, along
+// with any bold, italic or link tags around that text.
+function removeEmpty(parts, i) {
+  for (let a = i - 1, b = i + 1; b < parts.length; a -= 2, b += 2) {
+    const tag = parts[a]?.match(/^<(p|li|strong|b|em|i|a|span)(\s[^>]*)?>$/i)?.[1].toLowerCase();
+    if (!tag || parts[b].toLowerCase() !== `</${tag}>`) return;
+    if (tag === 'p' || tag === 'li') {
+      parts[a - 1] = parts[a - 1].replace(/\n$/, '');
+      parts.fill('', a, b + 1);
+      return;
+    }
+    if (parts[a - 1].trim() || parts[b + 1].trim()) return;
+  }
 }
 
 // Adds a paragraph or list item after the one containing `after`.

@@ -166,6 +166,21 @@ test('text edits go to the draft only, and HTML is escaped', async () => {
   assert.match(draft('about'), /onerror/, 'the second edit builds on the first');
 });
 
+test('deleting all of a paragraph or list item leaves nothing behind', async () => {
+  const about = content.readPage(siteFiles[`${content.PAGES}/about.md`]).body;
+  for (const [before, tag] of [['<ul>\n<li>One</li>\n<li>Two</li>\n</ul>', 'li'], ['<p class="x">One</p>\n<p>Two</p>', 'p'], ['<p>One</p>\n<p><strong>Two</strong></p>', 'p']]) {
+    const after = content.replaceText(before, 'Two', '');
+    assert.equal(after, before.replace(/\n<(li|p)>(<strong>)?Two(<\/strong>)?<\/(li|p)>/, ''), tag);
+  }
+  assert.equal(content.replaceText('<p>One two</p>', ' two', ''), '<p>One</p>');
+  assert.equal(content.replaceText('<p>One <b>two</b></p>', 'two', ''), '<p>One <b></b></p>');
+  assert.equal(content.replaceText('<div>One</div>', 'One', ''), '<div></div>');
+
+  await call('edit_text', { page: 'about', find: 'Bay Area-based', add_after: 'A test line.' });
+  await call('edit_text', { page: 'about', find: 'A test line.', replace_with: '' });
+  assert.equal(content.readPage(draft('about')).body, about);
+});
+
 test('text that is missing or ambiguous is refused, with nothing saved', async () => {
   assert.ok((await call('edit_text', { page: 'about', find: 'no such words', replace_with: 'x' })).isError);
   assert.match((await call('edit_text', { page: 'about', find: 'the', replace_with: 'x' })).content[0].text, /appears \d+ times/);
