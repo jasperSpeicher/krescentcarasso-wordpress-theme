@@ -143,7 +143,7 @@ test('a chat\'s sign-in opens the tools but not the pages, and the reverse', asy
 test('chat has no way to publish, discard or delete', async () => {
   const { result } = await (await rpc('tools/list')).json();
   assert.deepEqual(result.tools.map(t => t.name).sort(),
-    ['create_project', 'edit_text', 'get_page', 'list_pages', 'recent_photos', 'see_photos', 'set_photos', 'upload_photos']);
+    ['create_project', 'edit_text', 'get_page', 'list_pages', 'recent_photos', 'see_photos', 'set_grid_width', 'set_photos', 'upload_photos']);
 });
 
 test('every page can be read, and rewriting one changes nothing', async () => {
@@ -295,6 +295,16 @@ test('a new project gets a page and the first place in the menu', async () => {
   const menu = content.readMenu(commits[branches['staging']].files[content.MENU]);
   assert.deepEqual(menu.find(i => i.path === '/projects').children[0], { title: 'Café Zoë', page: 'cafe-zoe' });
   assert.ok((await call('create_project', { title: 'Arca' })).isError);
+});
+
+test('the projects grid can be made wider or narrower, leaving the projects alone', async () => {
+  const { content: [{ text }] } = await call('set_grid_width', { columns: 5 });
+  assert.match(text, /5 across/);
+  assert.match(text, /draft\.test\/projects\n/);
+  const before = content.readMenu(siteFiles[content.MENU]).find(i => i.path === '/projects');
+  const after = content.readMenu(commits[branches['staging']].files[content.MENU]).find(i => i.path === '/projects');
+  assert.deepEqual(after, { ...before, columns: 5 });
+  assert.ok((await call('set_grid_width', { columns: 0 })).isError);
 });
 
 test('publishing puts exactly the reviewed version live', async () => {

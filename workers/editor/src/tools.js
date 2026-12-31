@@ -183,5 +183,17 @@ export function createServer(env, origin) {
     return saved(slug, 'project', ` The page is called "${slug}".`);
   });
 
+  tool('set_grid_width', 'Set the projects grid width', 'Changes how many projects sit side by side in the Projects grid on computers, on staging. It is 4 unless changed; phones always show 2.', {
+    columns: z.number().int().min(2).max(6),
+  }, false, async ({ columns }) => {
+    const base = await git.current();
+    const menu = content.readMenu(await git.read(content.MENU, base));
+    const projects = menu.find(item => item.path === '/projects');
+    projects.columns = columns;
+    await git.save(base, { [content.MENU]: content.writeMenu(menu) }, `content(menu): projects grid ${columns} across`);
+    const last = projects.children.length % columns;
+    return saved('projects', 'page', ` ${projects.children.length} projects, ${columns} across${last ? `, with ${last} in the last row` : ', filling every row'}.`);
+  });
+
   return server;
 }
