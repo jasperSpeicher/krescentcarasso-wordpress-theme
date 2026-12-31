@@ -1,12 +1,12 @@
-// The two pages Krescent uses outside the chat: dropping photos, and publishing.
+// Krescent's pages for dropping photos and publishing. Client galleries are in galleries.js.
 
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-function page(title, body, script = '', status = 200) {
+export function page(title, body, script = '', status = 200) {
   const nonce = crypto.randomUUID();
   return new Response(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
+<title>${esc(title)}</title>
 <style nonce="${nonce}">
 :root{color-scheme:light dark}
 body{font:17px/1.5 system-ui,sans-serif;max-width:40rem;margin:0 auto;padding:2.5rem 1.25rem}
@@ -20,21 +20,26 @@ ul{padding:0;list-style:none}li{padding:.5rem 0;border-bottom:1px solid color-mi
 form{display:inline-block;margin:1.5rem .75rem 0 0}
 button,.button{font:inherit;padding:.6rem 1.2rem;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;text-decoration:none;display:inline-block}
 button.main{background:CanvasText;color:Canvas}
+form.wide{display:grid;gap:.9rem;margin-right:0}form.wide label,.link{display:grid;gap:.25rem}form.wide .check{display:flex;gap:.5rem;align-items:center}
+input:not([type=checkbox],[type=file]),textarea,select{font:inherit;color:inherit;background:Field;padding:.5rem .6rem;border:1px solid GrayText;border-radius:8px;width:100%;box-sizing:border-box}
+h2{font-size:1.2rem;font-weight:500;margin:2.5rem 0 .5rem}h3{font-size:1rem;margin:1rem 0 0}#copy{margin:.75rem .5rem .5rem 0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:1rem}.thumbs figure{margin:0}.thumbs img{width:100%;height:7rem;object-fit:contain;background:color-mix(in srgb,currentColor 8%,transparent)}
+.thumbs figcaption{font-size:.8rem;overflow-wrap:anywhere}.thumbs form{margin:.25rem 0 0}button.small{font-size:.8rem;padding:.25rem .6rem}button:disabled{opacity:.4;cursor:default}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
 </style></head><body>${body}${script && `<script nonce="${nonce}">${script}</script>`}</body></html>`, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
+      'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src 'self' blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'same-origin',
     },
   });
 }
 
-export const message = (title, text, status) =>
-  page(esc(title), `<h1>${esc(title)}</h1><p>${esc(text)}</p><p><a href="/review">Back to review</a></p>`, '', status);
+export const message = (title, text, status, back = '/review') =>
+  page(title, `<h1>${esc(title)}</h1><p>${esc(text)}</p><p><a href="${back}">Back</a></p>`, '', status);
 
 export function review({ sha, files, previewUrl }) {
   if (!sha) return page('Review', '<h1>Nothing to review</h1><p>There are no changes waiting. Ask in the chat for a change and it will show up here.</p>');

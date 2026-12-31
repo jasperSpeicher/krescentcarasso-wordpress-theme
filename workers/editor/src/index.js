@@ -3,6 +3,7 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { EditError } from './content.js';
+import * as galleries from './galleries.js';
 import { github } from './github.js';
 import * as pages from './pages.js';
 import { savePhoto } from './photos.js';
@@ -52,6 +53,19 @@ export default {
 
     // Only our own pages may submit anything, so another site can't press Publish for her.
     if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return new Response('Forbidden.', { status: 403 });
+
+    if (/^\/galleries(\/|$)/.test(url.pathname)) {
+      try {
+        const response = await galleries.handle(request, env, url);
+        if (request.method === 'POST') console.log(url.pathname, email);
+        return response ?? new Response('Not found.', { status: 404 });
+      } catch (e) {
+        if (!(e instanceof EditError)) console.error(url.pathname, e.message);
+        const problem = e instanceof EditError ? e.message : 'Something went wrong. Please try again in a minute.';
+        if (/\/photos(\/|$)/.test(url.pathname)) return Response.json({ error: problem }, { status: 400 });
+        return pages.message('That didn\'t work', problem, 400, '/galleries');
+      }
+    }
     const git = github(env);
 
     switch (`${request.method} ${url.pathname}`) {

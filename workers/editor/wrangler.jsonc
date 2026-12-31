@@ -6,7 +6,12 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
-  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "krescentcarasso-images" }],
+  "r2_buckets": [
+    { "binding": "PHOTOS", "bucket_name": "krescentcarasso-images" },
+    { "binding": "CLIENT_PHOTOS", "bucket_name": "krescentcarasso-clients" }
+  ],
+  // Client galleries, shared with the Worker in ../clients.
+  "d1_databases": [{ "binding": "CLIENT_DB", "database_name": "krescentcarasso-clients", "database_id": "20250764-c210-4e39-bcf3-df9abbe719d2", "migrations_dir": "../clients/migrations" }],
   "images": { "binding": "IMAGES" }, // shrinks photos sent from ChatGPT
   "vars": {
     // Cloudflare Access. Whatever an empty value covers is refused.
@@ -19,7 +24,9 @@
     "LIVE_BRANCH": "static-site",
     "PREVIEW_URL": "https://staging.krescentcarasso-wordpress-theme.pages.dev",
     // Where photos in the bucket are served from, with a trailing slash.
-    "PHOTO_BASE_URL": "https://images.krescentcarasso.com/"
+    "PHOTO_BASE_URL": "https://images.krescentcarasso.com/",
+    // Where clients open their galleries.
+    "CLIENT_URL": "https://krescentcarasso-clients.atlas-oe-decap-oauth.workers.dev"
   }
   // Secret, set with `npx wrangler secret put GITHUB_TOKEN`: a fine-grained token
   // for this one repo, with Contents read and write and nothing else.

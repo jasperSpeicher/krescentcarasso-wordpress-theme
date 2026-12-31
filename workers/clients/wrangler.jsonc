@@ -1,0 +1,15 @@
+// Private galleries for clients: they pick favorites, or download finished photos.
+// Krescent sets them up in the editor Worker, which shares this database and bucket.
+{
+  "name": "krescentcarasso-clients",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "krescentcarasso-clients" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "krescentcarasso-clients", "database_id": "20250764-c210-4e39-bcf3-df9abbe719d2" }],
+  // Add once krescentcarasso.com is set up under Email Service > Email Sending:
+  // "send_email": [{ "name": "EMAIL", "destination_address": "studio@krescentcarasso.com" }],
+  "vars": { "STUDIO_URL": "https://krescentcarasso-editor.atlas-oe-decap-oauth.workers.dev" }
+}
