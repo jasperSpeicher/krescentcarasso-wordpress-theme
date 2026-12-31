@@ -2,6 +2,8 @@
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
+// The portfolio's tab icon.
+const ICON = 'data:image/png;base64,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';
 const BRAND = '<p class="brand">Krescent Carasso Photography</p>';
 
 function page(title, body, { css = '', script = '', status = 200, brand = true } = {}) {
@@ -10,6 +12,7 @@ function page(title, body, { css = '', script = '', status = 200, brand = true }
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${esc(title)}</title>
+<link rel="icon" type="image/png" href="${ICON}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css?family=Lato:400|Raleway:700&display=swap" rel="stylesheet">
 <style nonce="${nonce}">
@@ -36,7 +39,7 @@ ${css}
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Robots-Tag': 'noindex',
-      'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'nonce-${nonce}'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
+      'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'nonce-${nonce}'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'same-origin',
     },
