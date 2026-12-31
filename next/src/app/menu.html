@@ -16,10 +16,11 @@
     @if (parent.children?.length) {
       <div class="menu-image-grid container-fluid"
            [class.active]="activeParent() === parent.slug">
-        <div class="row">
+        <div class="row" [style.--columns]="parent.columns">
           @for (child of parent.children; track child.path) {
             <div class="menu-image-grid__item"
                  [class.col-sm-3]="parent.children!.length > 2"
+                 [class.menu-image-grid__item--columns]="parent.columns"
                  [class.col-xs-6]="true">
               <a class="menu-image-grid__project-link"
                  [routerLink]="child.path"
