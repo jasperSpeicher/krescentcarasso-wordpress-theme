@@ -28,6 +28,7 @@ export interface MenuItem {
   title: string;
   path: string;
   slug: string;
+  columns?: number; // how many projects sit side by side; 4 if not set
   children?: { title: string; path: string; gridImage?: string }[];
 }
 

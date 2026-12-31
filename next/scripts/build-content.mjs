@@ -103,6 +103,7 @@ const menu = parse(fs.readFileSync(path.join(root, 'content/menu.yml'), 'utf8'))
   title: item.title,
   path: item.path,
   slug: item.path.replace(/^\//, ''),
+  columns: item.columns,
   children: item.children?.map(c => ({
     title: c.title,
     path: pages[c.page]?.path ?? `/projects/${c.page}`,

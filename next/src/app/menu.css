@@ -219,6 +219,11 @@
   transition: opacity 400ms ease;
 }
 
+/* A grid width chosen in menu.yml. Phones always show two across. */
+@media (min-width: 576px) {
+  .menu-image-grid__item--columns { width: calc(100% / var(--columns)); }
+}
+
 .menu-image-grid__project-link {
   position: relative;
   background-color: #333333;
