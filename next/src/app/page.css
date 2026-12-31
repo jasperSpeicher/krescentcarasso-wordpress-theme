@@ -51,12 +51,20 @@
   background: rgba(0, 0, 0, 0.8);
   transition: background-color 0s;
 }
+/* As on the old site: the title sits over a darkened photo for 2s, then both clear over 2s. */
 .theme-hero--fade-in .theme-hero__image::before {
-  background: rgba(0, 0, 0, 0);
-  transition: background-color 2s ease;
+  animation: hero-clear 2s ease 2s both;
 }
 .theme-hero--fade-in h2 {
-  opacity: 0;
+  animation: hero-title-out 2s ease 2s both;
+}
+@keyframes hero-clear {
+  from { background-color: rgba(0, 0, 0, 0.8); }
+  to { background-color: rgba(0, 0, 0, 0); }
+}
+@keyframes hero-title-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 .theme-hero--natural {
   position: relative;
